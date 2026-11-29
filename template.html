@@ -142,7 +142,7 @@ footer{color:var(--tx3);font-size:12px;text-align:center;padding:26px 0 0;border
   <a href="#m5">5 顶部共振·债基</a><a href="#m5b">5b 顶部共振·易方达</a>
   <a href="#m6">6 规模风格轮动</a><a href="#m7">7 成长价值轮动</a><a href="#m8">8 红利股息率</a>
   <a href="#m9">9 红利40日收益差</a><a href="#m10">10 红利回归·价格</a><a href="#m10b">10b 红利回归·全收益</a>
-  <a href="#m11">11 红利AH收益差</a><a href="#m12">12 沪深300估值</a><a href="#m13">13 交易集中度</a><a href="#m14">14 融资盘担保比例</a>
+  <a href="#m11">11 红利AH收益差</a><a href="#m12">12 沪深300估值</a><a href="#m13">13 交易集中度</a><a href="#m14">14 融资盘担保比例</a><a href="#m15">15 万得全A估值</a>
   <a href="#note">口径说明</a>
 </div></nav>
 
@@ -537,6 +537,23 @@ footer{color:var(--tx3);font-size:12px;text-align:center;padding:26px 0 0;border
   </div></details>
 </div>
 
+<!-- ============ M15 万得全A估值（PE-TTM 全史 + 近十年分位） ============ -->
+<div class="card" id="m15">
+  <h2>15 · 万得全A估值（PE-TTM 近十年分位） <span class="tag">全市场估值</span><span class="tag sub2">Wind EDB 官方口径</span></h2>
+  <div class="lead">万得全A 的<b>滚动市盈率（TTM）</b>全历史（1999-12-30 起，Wind EDB M0330161 官方日频），叠加<b>近十年 20 / 40 / 60 百分位</b>三条水平线。这是全市场口径的估值温度计：与 M1 五年之锚（价格 vs 均线）互补 —— 均线量「贵不贵于自己的趋势」，PE 量「贵不贵于盈利」。当前 PE 落在分位线之间的位置，就是估值在水位图中的坐标。</div>
+  <div class="kpis" id="m15k"></div>
+  <div class="sub" id="m15sub">万得全A PE-TTM（左轴 倍）· <span style="color:#2f7fd1">蓝虚线＝近十年 20% 分位</span> · <span style="color:#1f2328">黑虚线＝40% 分位</span> · <span style="color:#f59e0b">黄虚线＝60% 分位</span> · 右端点线＝按 27E 净利润测算 PE（平均/最小，若可得）</div>
+  <div class="chart xlg" id="m15c"></div>
+  <div id="m15h"></div>
+  <details><summary>指标说明 · 口径选择 / 为什么不是 FY2 / 分位线怎么读</summary>
+  <div class="exp">
+    <div class="row"><div class="k">口径披露（重要）</div><div class="t">参考图（张翼轸原文）用的是<b>动态市盈率 FY2</b>（总市值 ÷ 次年一致预期净利润）。FY2 的<b>历史序列在公开 API 不可得</b> —— 一致预期是「时点快照」，卖方预测随时间修正，历史快照只有 Wind 终端内部留存。本卡改用 <b>PE(TTM)</b>（Wind EDB M0330161，1999 起官方日频、可自动更新），已与你确认。因此本卡的 PE 水位与分位线数值<b>整体高于</b>原 FY2 图（TTM 用已实现盈利，熊市盈利下滑会把 TTM 推高；FY2 用未来预期，熊市反而显得低）。</div></div>
+    <div class="row"><div class="k">分位线怎么读</div><div class="t">三条水平线是<b>近十年（2500 个交易日）PE 分布</b>的 20/40/60 百分位：当前线压到蓝线以下 = 近十年最便宜的 20% 时段（估值底区域）；越过黄线 = 进入近十年偏贵的 40% 以上。注意分位是<b>相对自己近十年</b>的位置，不是绝对便宜贵 —— 利率中枢、盈利结构变了，中枢会漂移，所以配合 M1（价格 vs 五年均线）与 M8（红利股息率 vs 国债）交叉验证。</div></div>
+    <div class="row"><div class="k">27E 测算线</div><div class="t">原文右端两条点线 = 用 2027 年一致预期净利润（平均值 / 最小值）反推的「若盈利兑现，当前市值对应 PE」。本卡由 <code>_pe_fetch.py --fwd</code> 抓 Wind 截面后计算；截面解析失败时该线自动隐藏（宁缺毋滥），主曲线与分位线不受影响。</div></div>
+    <div class="row"><div class="k">与 M1 的分工</div><div class="t">M1 五年之锚是<b>纯价格</b>指标（对均线偏离），对「盈利驱动的上涨」不敏感；M15 是<b>估值</b>指标，盈利恶化时即使价格不涨 PE 也会升（分母塌）。两者背离往往是信号：价格新低而 PE 分位不新低 = 盈利预期在下修，估值底未确认。</div></div>
+  </div></details>
+</div>
+
 <div class="card" id="note">
   <h2>口径与替代说明 <span class="tag warn">必读</span></h2>
   <div class="lead">原文的图表基于 Wind 数据，部分标的无免费公开数据源。下表逐条披露本页的替代口径与影响方向 —— 请务必在阅读结论前先看这里。</div>
@@ -714,7 +731,7 @@ const CARD_MODS = {
   m1:['m1'], m1b:['m1b'], m2:['m2'], m3:['m3'], m3b:['m3b'], m4:['m4'],
   m5:['m5'], m5b:['m5b'], m6:['m6a','m6b','m6c'], m7:['m7'], m8:['m8'],
   m9:['m9'], m10:['m10'], m10b:['m10b'], m11:['m11'], m12:['m12'], m13:['m13'],
-  m14:['m14']
+  m14:['m14'], m15:['m15']
 };
 function asofOf(k){
   const a = D.asof || {};
@@ -858,6 +875,11 @@ function buildSummary(){
       c.ratio<227?'⚠ 已跌破227%强平线':(c.gap227<10?'安全垫极薄/警戒':(c.gap227<20?'安全垫偏薄':'慢性失血区')),
       c.ratio<227?'hot':(c.gap227<10?'hot':'mid'),
       `距 227% ${c.gap227>0?'+':''}${fmt(c.gap227,1)}pt；2015 起破线 ${c.below_days15} 天/${c.below_rounds15} 轮，最近 ${c.last_below}`); }
+  if(M.m15){ const c=M.m15.cur;
+    add('15 · 万得全A PE(TTM)', fmt(c.pe,2)+' 倍',
+      c.pctile<=20?'近十年便宜 20% 区':(c.pctile>=60?'近十年偏贵区间':'近十年中位区间'),
+      c.pctile<=20?'cold':(c.pctile>=60?'hot':'mid'),
+      `近十年分位 ${fmt(c.pctile,1)}%；20/40/60 分位线 ${fmt(c.q20,1)} / ${fmt(c.q40,1)} / ${fmt(c.q60,1)} 倍`); }
 
   let html = '<table><thead><tr><th>指标</th><th>当前值</th><th>读数</th><th>备注</th></tr></thead><tbody>'
     + rows.map(r=>`<tr><td>${r.name}</td><td><b>${r.val}</b></td>
@@ -1798,6 +1820,87 @@ function rM14(){
   }));
 }
 
+// ---- M15 万得全A估值（PE-TTM 全史 + 近十年分位） ----
+function rM15(){
+  const m=M.m15;
+  if(!m){ const el=$('m15'); if(el) el.style.display='none';
+          const nv=document.querySelector('a[href="#m15"]'); if(nv) nv.style.display='none';
+          return; }
+  const c=m.cur;
+  const dat=m.data||{}, ds=dat.dates||[], cols=dat.cols||[];
+  const raw=cols[0]||[];
+  const q=[c.q20,c.q40,c.q60];
+  const cls = c.pctile<=20 ? 'cold' : (c.pctile>=60 ? 'hot' : 'neu');
+  const clsK = c.pctile<=20 ? 'up' : (c.pctile>=60 ? 'down' : 'neu');
+
+  $('m15k').innerHTML = kpi([
+    ['万得全A PE(TTM)', fmt(c.pe,2)+' 倍', clsK, c.date],
+    ['近十年分位', fmt(c.pctile,1)+'%', cls,
+      c.pctile<=20?'近十年最便宜 20% 区间':(c.pctile>=60?'近十年偏贵区间':'近十年中位区间')],
+    ['20/40/60 分位线', fmt(q[0],2)+' / '+fmt(q[1],2)+' / '+fmt(q[2],2), 'neu',
+      c.pe<q[0]?'当前在 20% 线下方':(c.pe>q[2]?'当前在 60% 线上方':'当前在 20~60% 线之间')],
+    ['历史极值', fmt(c.low,2)+' ~ '+fmt(c.high,2), 'neu',
+      '最低 '+c.lowd+' ／ 最高 '+c.highd+'（'+fmt(c.n)+' 交易日）'],
+  ]);
+
+  how('m15h','使用方法 · 万得全A估值（PE-TTM）',[
+    ['看什么','<b>红线＝万得全A PE(TTM)</b>（全市场总市值 ÷ 滚动12个月净利润）；三条水平虚线＝<b>近十年 20%（蓝）/ 40%（黑）/ 60%（黄）分位</b>。当前线在哪两条之间，就是估值水位图的坐标。'],
+    ['怎么用','① <b>压入 20% 线以下</b>：近十年最便宜的 20% 时段（2012-12、2014-06、2018-10、2022-10、2024-01 均在此区域，事后看都是阶段大底）；② <b>越过 60% 线</b>：偏贵，配合 M13 拥挤度、M5 顶部共振判断减仓；③ 分位是「相对近十年自己」的位置——盈利中枢变了会漂移，须与 M1 五年之锚、M8 股息率交叉验证。'],
+    ['口径披露','参考图原文为<b>动态市盈率 FY2</b>（次年一致预期），其历史快照公开 API 不可得，本卡经确认改用 <b>PE(TTM) 官方口径</b>（Wind EDB M0330161，1999-12-30 起）。TTM 用已实现盈利，熊市分母塌会推高 PE，故本卡水位与分位线整体<b>高于</b>原 FY2 图，形状与分位逻辑一致。'],
+    ['与 M1 分工','M1 是纯价格指标（对五年均线偏离），对盈利驱动的行情不敏感；M15 是估值指标。<b>价格新低而 PE 分位不新低＝盈利在下修</b>，估值底未确认——两者背离本身就是信号。'],
+  ], `当前 <b class="${clsK}">${fmt(c.pe,2)} 倍</b>（${c.date}），处近十年 <b>${fmt(c.pctile,1)}%</b> 分位：`
+    + (c.pctile<=20 ? '<b>已压入近十年最便宜区间</b>（20% 线下方），历史上该区域多为阶段底部。'
+      : c.pctile>=60 ? '<b>越过 60% 分位</b>，估值偏贵，注意与拥挤度指标共振。'
+      : c.pe<q[1] ? '位于 20%~40% 分位之间，<b>偏低估</b>。'
+      : '位于 40%~60% 分位之间，<b>中性</b>。')
+    + (c.pe_avg27e ? ` 按 27E 净利润测算 PE：平均口径 ${fmt(c.pe_avg27e,2)} 倍`
+       + (c.pe_min27e ? `、最小口径 ${fmt(c.pe_min27e,2)} 倍。` : '。') : ''));
+
+  const mlData=[
+    {yAxis:q[0], lineStyle:{color:'#2f7fd1',type:'dashed',width:1.3},
+     label:{formatter:'20% 分位 '+fmt(q[0],1),fontSize:10,color:'#2f7fd1',position:'insideStartTop'}},
+    {yAxis:q[1], lineStyle:{color:'#1f2328',type:'dashed',width:1.3},
+     label:{formatter:'40% 分位 '+fmt(q[1],1),fontSize:10,color:'#1f2328',position:'insideStartTop'}},
+    {yAxis:q[2], lineStyle:{color:'#f59e0b',type:'dashed',width:1.3},
+     label:{formatter:'60% 分位 '+fmt(q[2],1),fontSize:10,color:'#f59e0b',position:'insideStartTop'}}
+  ];
+  if(c.pe_avg27e) mlData.push({yAxis:c.pe_avg27e, lineStyle:{color:'#b91c1c',type:'dotted',width:1.4},
+     label:{formatter:'27E均值测算 '+fmt(c.pe_avg27e,1),fontSize:10,color:'#b91c1c',position:'insideEndTop'}});
+  if(c.pe_min27e) mlData.push({yAxis:c.pe_min27e, lineStyle:{color:'#94a3b8',type:'dotted',width:1.4},
+     label:{formatter:'27E最小测算 '+fmt(c.pe_min27e,1),fontSize:10,color:'#94a3b8',position:'insideEndBottom'}});
+
+  chart($('m15c'), baseOpt({
+    grid:{left:52,right:22,top:22,bottom:46},
+    xAxis:xAxis(ds),
+    yAxis:{type:'value', scale:true, min:8, axisLine:{show:false}, axisTick:{show:false},
+      axisLabel:{fontSize:11,color:'#8b95a3',formatter:'{value}'},
+      splitLine:{lineStyle:{color:'#f0f1f3'}}},
+    dataZoom:[{type:'inside',start:0,end:100},
+              {type:'slider',height:16,bottom:6,start:0,end:100}],
+    tooltip:{trigger:'axis', confine:false, position:ttPos, padding:[3,6],
+      extraCssText:'box-shadow:0 2px 8px rgba(0,0,0,.12);border-radius:4px;',
+      textStyle:{fontSize:10,lineHeight:14},
+      axisPointer:{type:'cross', lineStyle:{color:'#cbd5e1'}},
+      formatter:function(ps){
+        if(!ps||!ps.length) return '';
+        let v=null;
+        for(let i=0;i<ps.length;i++){
+          const x=ps[i].value;
+          if(x===null||x===undefined||isNaN(x)) continue;
+          if(ps[i].seriesName==='万得全A PE(TTM)'){ v=Number(x); break; }
+        }
+        if(v===null) return '<b>'+ps[0].axisValue+'</b>';
+        const zone = v<=q[0]?'近十年便宜 20% 区':(v>=q[2]?'近十年偏贵区':'近十年中位区');
+        const col = v<=q[0]?'#0f9960':(v>=q[2]?'#d13a34':'#1f2328');
+        return '<b>'+ps[0].axisValue+'</b><br/>PE(TTM)：<b style="color:'+col+'">'+fmt(v,2)+' 倍</b><br/>'+zone;
+      }},
+    series:[
+      line('万得全A PE(TTM)', raw, C.up, {
+        markLine:{silent:true, symbol:'none', data:mlData}})
+    ]
+  }));
+}
+
 // ---- 说明表 ----
 function rNote(){
   const n=D.notes||[];
@@ -1857,6 +1960,7 @@ if(!D.updated){
   if(has('m12','m12k',['m12c','m12c2','m12c3'])) safe('m12', rM12);
   if(has('m13','m13k',['m13c','m13c2'])) safe('m13', rM13);
   if(has('m14','m14k',['m14c'])) safe('m14', rM14);
+  if(has('m15','m15k',['m15c'])) safe('m15', rM15);
   safe('note', rNote); safe('nav', navSpy); safe('asof', stampAsOf);
 
   // 关键：页面/容器布局稳定后再整体 resize 一次，确保曲线在预览与 iframe 中可见

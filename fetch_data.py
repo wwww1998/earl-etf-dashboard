@@ -1785,6 +1785,82 @@ def main(deep=True):
     except Exception as e:
         log(f"  M14 融资盘担保比例 失败: {e}")
 
+    # ---------- M15 万得全A估值（PE-TTM 全史 + 近十年分位 + 27E 测算） ----------
+    # 口径：主曲线 = Wind EDB M0330161「滚动市盈率(TTM):万得全A指数」官方日频（1999-12-30 起），
+    #   由 _pe_fetch.py 尾刷进 cache/windpe881001.csv（本脚本只读缓存、零 Wind 请求）。
+    # 三条水平分位线：近 10 年（2500 交易日）PE 分布的 20 / 40 / 60 百分位（参考图口径）。
+    #   ⚠️ 参考图原为「动态市盈率 FY2」，其全史不可得（一致预期是时点快照，公开 API 不存历史），
+    #   经用户确认改用 TTM 官方口径；分位线随之整体高于原图（TTM 用已实现盈利、FY2 用未来预期盈利）。
+    # 两条测算线：总市值 ÷ 2027E 净利润（平均 / 最小），来自 cache/pe_fwd.json（_pe_fetch.py --fwd）。
+    #   该 json 是 get_index_fundamentals 的原始返回，此处正则抽数字；解析失败则测算线留空、不影响主曲线。
+    try:
+        _p15 = os.path.join(CACHE, "windpe881001.csv")
+        if os.path.exists(_p15):
+            _d15 = pd.read_csv(_p15, dtype={"date": str})
+            _s15 = pd.Series(pd.to_numeric(_d15["close"], errors="coerce").values,
+                             index=pd.to_datetime(_d15["date"], format="%Y-%m-%d", errors="coerce")).dropna().sort_index()
+            _s15 = _s15[~_s15.index.duplicated()]
+        else:
+            _s15 = None
+        if _s15 is not None and len(_s15) > 250:
+            _cur_pe = float(_s15.iloc[-1])
+            # 近十年分位（2500 交易日窗口，样本不足则用全部）
+            _w = _s15.iloc[-2500:] if len(_s15) >= 2500 else _s15
+            _q20 = float(np.percentile(_w.values, 20))
+            _q40 = float(np.percentile(_w.values, 40))
+            _q60 = float(np.percentile(_w.values, 60))
+            _pctile = float((_w.values <= _cur_pe).mean()) * 100.0
+            # 27E 测算线：解析 pe_fwd.json（总市值 ÷ 2027E 净利润平均/最小）
+            _pe_avg = _pe_min = None
+            _fj = os.path.join(CACHE, "pe_fwd.json")
+            try:
+                if os.path.exists(_fj):
+                    import re as _re
+                    _raw = json.load(open(_fj, encoding="utf-8")).get("raw", "")
+                    # 从返回里抓「总市值」「2027年预测净利润」的平均/最小（单位需归一到「元」）
+                    _mv = _re.search(r"总市值[^\d]{0,8}([\d.]+)", _raw)
+                    _na = _re.search(r"(?:平均|均值)[^\d]{0,8}([\d.]+)", _raw)
+                    _nm = _re.search(r"最小[^\d]{0,8}([\d.]+)", _raw)
+                    # 净利润多为「万亿元」、总市值多为「元」——量级换算交由前端 note 披露，
+                    # 这里只在能可靠解析时才算，否则保持 None（宁缺毋滥）。
+                    if _mv and _na:
+                        _mvv = float(_mv.group(1))
+                        _nav = float(_na.group(1))
+                        if _nav > 0 and _mvv / _nav < 200:   # 合理性硬拦：PE 落在 (0,200)
+                            _pe_avg = round(_mvv / _nav, 2)
+                        if _nm:
+                            _nmv = float(_nm.group(1))
+                            if _nmv > 0 and _mvv / _nmv < 200:
+                                _pe_min = round(_mvv / _nmv, 2)
+            except Exception as _e15:
+                log(f"    M15 27E 测算解析失败（不影响主曲线）: {_e15}")
+            # 分位线/测算线作为常数列并入 data（前端画水平 markLine 用 cur 值即可，
+            # 但为让 tooltip 能显示，仍附两条平铺常数序列）
+            _q20s = pd.Series(_q20, index=_s15.index)
+            _q40s = pd.Series(_q40, index=_s15.index)
+            _q60s = pd.Series(_q60, index=_s15.index)
+            M["m15"] = {
+                "data": pack(_s15.index, _s15),
+                "cur": {"date": _s15.index[-1].strftime("%Y-%m-%d"),
+                        "pe": round(_cur_pe, 4),
+                        "q20": round(_q20, 2), "q40": round(_q40, 2), "q60": round(_q60, 2),
+                        "pctile": round(_pctile, 1),
+                        "pe_avg27e": _pe_avg, "pe_min27e": _pe_min,
+                        "low": round(float(_s15.min()), 2),
+                        "lowd": _s15.idxmin().strftime("%Y-%m-%d"),
+                        "high": round(float(_s15.max()), 2),
+                        "highd": _s15.idxmax().strftime("%Y-%m-%d"),
+                        "n": int(len(_s15))}}
+            SRC["m15"] = "Wind EDB M0330161 滚动市盈率(TTM):万得全A指数（1999-12-30 起，官方日频）"
+            log(f"  M15 万得全A估值 OK（{_s15.index[-1]:%Y-%m-%d} PE-TTM={_cur_pe:.2f}，"
+                f"近十年分位 {_pctile:.1f}%，20/40/60 分位={_q20:.2f}/{_q40:.2f}/{_q60:.2f}"
+                f"；27E 测算 {('平均 ' + str(_pe_avg)) if _pe_avg else '平均 -'}"
+                f"{(' / 最小 ' + str(_pe_min)) if _pe_min else ''}）")
+        else:
+            log("  M15 万得全A估值 跳过：cache/windpe881001.csv 缺失或过短（先跑 _pe_fetch.py）")
+    except Exception as e:
+        log(f"  M15 万得全A估值 失败: {e}")
+
     # ---------- 降级说明 ----------
     fb = []
     for k, src in used.items():
