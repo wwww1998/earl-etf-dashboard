@@ -537,12 +537,12 @@ footer{color:var(--tx3);font-size:12px;text-align:center;padding:26px 0 0;border
   </div></details>
 </div>
 
-<!-- ============ M15 万得全A估值（PE-TTM 全史 + 近十年分位） ============ -->
+<!-- ============ M15 万得全A估值（动态市盈率 FY2 + 近十年分位） ============ -->
 <div class="card" id="m15">
-  <h2>15 · 万得全A估值（PE-TTM 近十年分位） <span class="tag">全市场估值</span><span class="tag sub2">Wind EDB 官方口径</span></h2>
+  <h2>15 · 万得全A估值（动态PE·FY2 近十年分位） <span class="tag">全市场估值</span><span class="tag sub2">Wind 一致预期 FY2</span></h2>
   <div class="lead">万得全A 的<b>滚动市盈率（TTM）</b>全历史（1999-12-30 起，Wind EDB M0330161 官方日频），叠加<b>近十年 20 / 40 / 60 百分位</b>三条水平线。这是全市场口径的估值温度计：与 M1 五年之锚（价格 vs 均线）互补 —— 均线量「贵不贵于自己的趋势」，PE 量「贵不贵于盈利」。当前 PE 落在分位线之间的位置，就是估值在水位图中的坐标。</div>
   <div class="kpis" id="m15k"></div>
-  <div class="sub" id="m15sub">万得全A PE-TTM（左轴 倍）· <span style="color:#2f7fd1">蓝虚线＝近十年 20% 分位</span> · <span style="color:#1f2328">黑虚线＝40% 分位</span> · <span style="color:#f59e0b">黄虚线＝60% 分位</span> · 右端点线＝按 27E 净利润测算 PE（平均/最小，若可得）</div>
+  <div class="sub" id="m15sub">万得全A 动态市盈率 FY2（左轴 倍）· <span style="color:#2f7fd1">蓝虚线＝近十年 20% 分位</span> · <span style="color:#1f2328">黑虚线＝40% 分位</span> · <span style="color:#f59e0b">黄虚线＝60% 分位</span> · 右端点线＝按 27E 净利润测算 PE（平均/最小，若可得）</div>
   <div class="chart xlg" id="m15c"></div>
   <div id="m15h"></div>
   <details><summary>指标说明 · 口径选择 / 为什么不是 FY2 / 分位线怎么读</summary>
@@ -876,7 +876,7 @@ function buildSummary(){
       c.ratio<227?'hot':(c.gap227<10?'hot':'mid'),
       `距 227% ${c.gap227>0?'+':''}${fmt(c.gap227,1)}pt；2015 起破线 ${c.below_days15} 天/${c.below_rounds15} 轮，最近 ${c.last_below}`); }
   if(M.m15){ const c=M.m15.cur;
-    add('15 · 万得全A PE(TTM)', fmt(c.pe,2)+' 倍',
+    add('15 · 万得全A 动态PE(FY2)', fmt(c.pe,2)+' 倍',
       c.pctile<=20?'近十年便宜 20% 区':(c.pctile>=60?'近十年偏贵区间':'近十年中位区间'),
       c.pctile<=20?'cold':(c.pctile>=60?'hot':'mid'),
       `近十年分位 ${fmt(c.pctile,1)}%；20/40/60 分位线 ${fmt(c.q20,1)} / ${fmt(c.q40,1)} / ${fmt(c.q60,1)} 倍`); }
@@ -1820,7 +1820,7 @@ function rM14(){
   }));
 }
 
-// ---- M15 万得全A估值（PE-TTM 全史 + 近十年分位） ----
+// ---- M15 万得全A估值（动态市盈率 FY2 + 近十年分位） ----
 function rM15(){
   const m=M.m15;
   if(!m){ const el=$('m15'); if(el) el.style.display='none';
@@ -1834,7 +1834,7 @@ function rM15(){
   const clsK = c.pctile<=20 ? 'up' : (c.pctile>=60 ? 'down' : 'neu');
 
   $('m15k').innerHTML = kpi([
-    ['万得全A PE(TTM)', fmt(c.pe,2)+' 倍', clsK, c.date],
+    ['万得全A 动态PE(FY2)', fmt(c.pe,2)+' 倍', clsK, c.date],
     ['近十年分位', fmt(c.pctile,1)+'%', cls,
       c.pctile<=20?'近十年最便宜 20% 区间':(c.pctile>=60?'近十年偏贵区间':'近十年中位区间')],
     ['20/40/60 分位线', fmt(q[0],2)+' / '+fmt(q[1],2)+' / '+fmt(q[2],2), 'neu',
@@ -1843,10 +1843,10 @@ function rM15(){
       '最低 '+c.lowd+' ／ 最高 '+c.highd+'（'+fmt(c.n)+' 交易日）'],
   ]);
 
-  how('m15h','使用方法 · 万得全A估值（PE-TTM）',[
-    ['看什么','<b>红线＝万得全A PE(TTM)</b>（全市场总市值 ÷ 滚动12个月净利润）；三条水平虚线＝<b>近十年 20%（蓝）/ 40%（黑）/ 60%（黄）分位</b>。当前线在哪两条之间，就是估值水位图的坐标。'],
+  how('m15h','使用方法 · 万得全A估值（动态市盈率 FY2）',[
+    ['看什么','<b>红线＝万得全A 动态市盈率 FY2</b>（全市场总市值 ÷ <b>次年</b>一致预测净利润）；三条水平虚线＝<b>近十年 20%（蓝）/ 40%（黑）/ 60%（黄）分位</b>。当前线在哪两条之间，就是估值水位图的坐标。'],
     ['怎么用','① <b>压入 20% 线以下</b>：近十年最便宜的 20% 时段（2012-12、2014-06、2018-10、2022-10、2024-01 均在此区域，事后看都是阶段大底）；② <b>越过 60% 线</b>：偏贵，配合 M13 拥挤度、M5 顶部共振判断减仓；③ 分位是「相对近十年自己」的位置——盈利中枢变了会漂移，须与 M1 五年之锚、M8 股息率交叉验证。'],
-    ['口径披露','参考图原文为<b>动态市盈率 FY2</b>（次年一致预期），其历史快照公开 API 不可得，本卡经确认改用 <b>PE(TTM) 官方口径</b>（Wind EDB M0330161，1999-12-30 起）。TTM 用已实现盈利，熊市分母塌会推高 PE，故本卡水位与分位线整体<b>高于</b>原 FY2 图，形状与分位逻辑一致。'],
+    ['口径披露','<b>与原图完全同口径</b>：动态市盈率 FY2 ＝ 万得全A(881001.WI) 总市值 ÷ 次年一致预测净利润，直接取 Wind 的「次年一致预测市盈率 PE_FY2」字段（预测年度随日期滚动，2026-11-30 对应 2027E）。曲线＝月度一致预期快照（锚点逐月点查）× 周频总市值合成，故日间波动来自总市值、预期斜率来自分析师修订，两者都是真实值，非插值造形。参考图起点 2016-11 已覆盖。'],
     ['与 M1 分工','M1 是纯价格指标（对五年均线偏离），对盈利驱动的行情不敏感；M15 是估值指标。<b>价格新低而 PE 分位不新低＝盈利在下修</b>，估值底未确认——两者背离本身就是信号。'],
   ], `当前 <b class="${clsK}">${fmt(c.pe,2)} 倍</b>（${c.date}），处近十年 <b>${fmt(c.pctile,1)}%</b> 分位：`
     + (c.pctile<=20 ? '<b>已压入近十年最便宜区间</b>（20% 线下方），历史上该区域多为阶段底部。'
