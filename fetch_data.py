@@ -1810,6 +1810,44 @@ def main(deep=True):
             _q40 = float(np.percentile(_w.values, 40))
             _q60 = float(np.percentile(_w.values, 60))
             _pctile = float((_w.values <= _cur_pe).mean()) * 100.0
+            # ---- PE(TTM) 十年百分位（2026-12-01 加） ----
+            # 为什么要两个口径并列：FY2 是「未来盈利」定价（前瞻），TTM 是「已实现盈利」定价（回溯），
+            #   两者分位同时看才能区分「估值贵」与「盈利预期贵」——
+            #   FY2 分位 > TTM 分位 ⇒ 市场在给「明年盈利下滑」打折（预期先行转弱）；
+            #   FY2 分位 < TTM 分位 ⇒ 市场在买「明年盈利修复」。
+            # 数据源：cache/windpe881001.csv（Wind EDB M0330161 滚动市盈率 TTM，1999-12-30 起日历日频），
+            #   由 _pe_fetch.py --tail-only 每日尾刷，本脚本只读缓存、零 Wind 请求。
+            # ⚠️ 窗口用「最近 3650 个**日历日**」而不是 2500 个交易日：EDB 是日历日序列，
+            #   按行数取会漏算（9833 行 ≈ 27 年，2500 行只有约 6.8 年）。
+            _ttm_now = _ttm_pct = _ttm_q20 = _ttm_q40 = _ttm_q60 = None
+            _ttm_pct_all = _ttm_span = _ttm_n = _ttm_lo = _ttm_hi = None
+            _ttm_date = None
+            _p_ttm = os.path.join(CACHE, "windpe881001.csv")
+            try:
+                if os.path.exists(_p_ttm):
+                    _d_ttm = pd.read_csv(_p_ttm, dtype={"date": str})
+                    _s_ttm = pd.Series(pd.to_numeric(_d_ttm["close"], errors="coerce").values,
+                                       index=pd.to_datetime(_d_ttm["date"], format="%Y-%m-%d", errors="coerce")).dropna().sort_index()
+                    _s_ttm = _s_ttm[~_s_ttm.index.duplicated()]
+                    if len(_s_ttm) > 250:
+                        _ttm_now = float(_s_ttm.iloc[-1])
+                        _ttm_date = _s_ttm.index[-1]
+                        _cut = _ttm_date - pd.Timedelta(days=3650)
+                        _w10 = _s_ttm[_s_ttm.index >= _cut]
+                        if len(_w10) < 250:          # 十年窗口异常短（缓存不全）时退回全样本，避免算出假分位
+                            _w10 = _s_ttm
+                        _ttm_q20 = float(np.percentile(_w10.values, 20))
+                        _ttm_q40 = float(np.percentile(_w10.values, 40))
+                        _ttm_q60 = float(np.percentile(_w10.values, 60))
+                        _ttm_pct = float((_w10.values <= _ttm_now).mean()) * 100.0
+                        _ttm_pct_all = float((_s_ttm.values <= _ttm_now).mean()) * 100.0
+                        _ttm_n = int(len(_w10))
+                        _ttm_span = "%s ~ %s" % (_w10.index[0].strftime("%Y-%m"),
+                                                 _w10.index[-1].strftime("%Y-%m"))
+                        _ttm_lo = float(_w10.min()); _ttm_hi = float(_w10.max())
+            except Exception as _e15b:
+                log(f"    M15 PE(TTM) 十年分位读取失败（不影响 FY2 主曲线）: {_e15b}")
+
             # 27E 测算线（由 _pe_fy2_fetch.py --compose 算好直接读，避免重复解析）
             _pe_avg = _pe_min = None
             _fj = os.path.join(CACHE, "pe_fwd2.json")
@@ -1834,12 +1872,32 @@ def main(deep=True):
                         "highd": _s15.idxmax().strftime("%Y-%m-%d"),
                         "n": int(len(_s15)),
                         "span": "%s ~ %s" % (_s15.index[0].strftime("%Y-%m"),
-                                             _s15.index[-1].strftime("%Y-%m"))}}
+                                             _s15.index[-1].strftime("%Y-%m")),
+                        # PE(TTM) 口径（并行披露，不参与主曲线与 FY2 分位线）
+                        "ttm": round(_ttm_now, 2) if _ttm_now else None,
+                        "ttm_date": _ttm_date.strftime("%Y-%m-%d") if _ttm_date else None,
+                        "ttm_pctile": round(_ttm_pct, 1) if _ttm_pct is not None else None,
+                        "ttm_pctile_all": round(_ttm_pct_all, 1) if _ttm_pct_all is not None else None,
+                        "ttm_q20": round(_ttm_q20, 2) if _ttm_q20 else None,
+                        "ttm_q40": round(_ttm_q40, 2) if _ttm_q40 else None,
+                        "ttm_q60": round(_ttm_q60, 2) if _ttm_q60 else None,
+                        "ttm_low": round(_ttm_lo, 2) if _ttm_lo else None,
+                        "ttm_high": round(_ttm_hi, 2) if _ttm_hi else None,
+                        "ttm_n": _ttm_n,
+                        "ttm_span": _ttm_span}}
             SRC["m15"] = ("万得全A 动态市盈率 FY2（总市值 ÷ 次年一致预测净利润，"
-                          "Wind get_index_fundamentals 逐月点查 + 周频总市值合成）")
+                          "Wind get_index_fundamentals 逐月点查 + 周频总市值合成）"
+                          " ＋ PE(TTM)（Wind EDB M0330161 滚动市盈率，1999 起日历日频）")
             log(f"  M15 万得全A估值 OK（{_s15.index[-1]:%Y-%m-%d} PE-FY2={_cur_pe:.2f}，"
                 f"分位 {_pctile:.1f}%，20/40/60={_q20:.2f}/{_q40:.2f}/{_q60:.2f}"
                 f"；27E 测算 平均 {_pe_avg if _pe_avg else '-'} / 最小 {_pe_min if _pe_min else '-'}）")
+            if _ttm_now:
+                log(f"    PE(TTM)={_ttm_now:.2f}（{_ttm_date:%Y-%m-%d}），"
+                    f"近十年分位 {_ttm_pct:.1f}%（全史 {_ttm_pct_all:.1f}%），"
+                    f"20/40/60={_ttm_q20:.2f}/{_ttm_q40:.2f}/{_ttm_q60:.2f}，"
+                    f"十年区间 {_ttm_lo:.2f}~{_ttm_hi:.2f}（{_ttm_n} 日｜{_ttm_span}）")
+            else:
+                log("    PE(TTM) 十年分位 跳过：cache/windpe881001.csv 缺失（先跑 _pe_fetch.py --tail-only）")
         else:
             log("  M15 万得全A估值 跳过：cache/pe_fy2.csv 缺失或过短（先跑 _pe_fy2_fetch.py）")
     except Exception as e:

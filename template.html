@@ -545,12 +545,13 @@ footer{color:var(--tx3);font-size:12px;text-align:center;padding:26px 0 0;border
   <div class="sub" id="m15sub">万得全A 动态市盈率 FY2（左轴 倍）· <span style="color:#2f7fd1">蓝虚线＝近十年 20% 分位</span> · <span style="color:#1f2328">黑虚线＝40% 分位</span> · <span style="color:#f59e0b">黄虚线＝60% 分位</span> · 右端点线＝按 27E 净利润测算 PE（平均/最小，若可得）</div>
   <div class="chart xlg" id="m15c"></div>
   <div id="m15h"></div>
-  <details><summary>指标说明 · 口径选择 / 为什么不是 FY2 / 分位线怎么读</summary>
+  <details><summary>指标说明 · 两个口径（FY2 / TTM）/ 分位线怎么读 / 27E 测算</summary>
   <div class="exp">
-    <div class="row"><div class="k">口径披露（重要）</div><div class="t">参考图（张翼轸原文）用的是<b>动态市盈率 FY2</b>（总市值 ÷ 次年一致预期净利润）。FY2 的<b>历史序列在公开 API 不可得</b> —— 一致预期是「时点快照」，卖方预测随时间修正，历史快照只有 Wind 终端内部留存。本卡改用 <b>PE(TTM)</b>（Wind EDB M0330161，1999 起官方日频、可自动更新），已与你确认。因此本卡的 PE 水位与分位线数值<b>整体高于</b>原 FY2 图（TTM 用已实现盈利，熊市盈利下滑会把 TTM 推高；FY2 用未来预期，熊市反而显得低）。</div></div>
-    <div class="row"><div class="k">分位线怎么读</div><div class="t">三条水平线是<b>近十年（2500 个交易日）PE 分布</b>的 20/40/60 百分位：当前线压到蓝线以下 = 近十年最便宜的 20% 时段（估值底区域）；越过黄线 = 进入近十年偏贵的 40% 以上。注意分位是<b>相对自己近十年</b>的位置，不是绝对便宜贵 —— 利率中枢、盈利结构变了，中枢会漂移，所以配合 M1（价格 vs 五年均线）与 M8（红利股息率 vs 国债）交叉验证。</div></div>
-    <div class="row"><div class="k">27E 测算线</div><div class="t">原文右端两条点线 = 用 2027 年一致预期净利润（平均值 / 最小值）反推的「若盈利兑现，当前市值对应 PE」。本卡由 <code>_pe_fetch.py --fwd</code> 抓 Wind 截面后计算；截面解析失败时该线自动隐藏（宁缺毋滥），主曲线与分位线不受影响。</div></div>
-    <div class="row"><div class="k">与 M1 的分工</div><div class="t">M1 五年之锚是<b>纯价格</b>指标（对均线偏离），对「盈利驱动的上涨」不敏感；M15 是<b>估值</b>指标，盈利恶化时即使价格不涨 PE 也会升（分母塌）。两者背离往往是信号：价格新低而 PE 分位不新低 = 盈利预期在下修，估值底未确认。</div></div>
+    <div class="row"><div class="k">主口径：动态 PE(FY2)</div><div class="t">与参考图（张翼轸原文）<b>完全同口径</b>：<b>总市值 ÷ 次年一致预测净利润</b>。直接取 Wind 的「次年一致预测市盈率 PE_FY2」字段，预测年度随日期滚动（2026-11-30 对应 2027E）。曲线由「月度一致预期快照（锚点逐月点查）× 周频总市值」合成 —— <b>日间波动来自真实总市值，预期斜率来自分析师修订</b>，不是插值造形。起点 2016-11，覆盖参考图全区间。<br><span style="color:#5b6472">注：FY2 的历史快照确实难取，但用「单日点查 + 逐月拼接」能拿到真实值（曾误判为不可得，2026-12-01 已修正）。</span></div></div>
+    <div class="row"><div class="k">并列口径：PE(TTM) 十年分位</div><div class="t">卡片右上另披露 <b>PE(TTM) 近十年分位</b>：TTM 用<b>已实现</b>盈利（Wind EDB M0330161，1999 起日历日频；十年窗口＝最近 3650 个<b>日历日</b>，不是 3650 行）。<b>两个分位之差是有效信号</b>：FY2 分位 &gt; TTM 分位 ⇒ 市场在给「明年盈利下滑」打折（预期先行转弱）；FY2 分位 &lt; TTM 分位 ⇒ 市场在买「明年盈利修复」。两口径分母一个是前瞻、一个是回溯，<b>绝对倍数不可相减，只比百分位</b>。图中主曲线与三条分位线均属 FY2，不含 TTM。</div></div>
+    <div class="row"><div class="k">分位线怎么读</div><div class="t">三条水平线是<b>近十年 PE 分布</b>的 20/40/60 百分位：当前线压到蓝线以下＝近十年最便宜的 20% 时段（估值底区域）；越过黄线＝进入近十年偏贵的 40%。注意分位是<b>相对自己近十年</b>的位置，不是绝对便宜贵——利率中枢、盈利结构变了，中枢会漂移，所以配合 M1（价格 vs 五年均线）与 M8（红利股息率 vs 国债）交叉验证。<br><span style="color:#5b6472">FY2 样本自 2016-11 起共 2449 个点（不足 2500 交易日，分位按全部样本计算，已在卡内标注）；TTM 样本覆盖完整十年。</span></div></div>
+    <div class="row"><div class="k">27E 测算线</div><div class="t">原文右端两条点线 ＝ 用 2027 年一致预期净利润（平均值 / 最小值）反推的「若盈利兑现，当前市值对应 PE」。由 <code>_pe_fy2_fetch.py --compose</code> 计算，结果写 <code>cache/pe_fwd2.json</code>。<b>平均口径 ＝ 最新 FY2 本身</b>（同分母，故与曲线右端重合）；<b>最小口径已停用</b>——Wind 在指数层面返回的「最小值」几乎等于平均值（8.007 vs 8.133 万亿），换算出 14.69 而参考图是 17.1，显然不是同一个统计量，宁缺毋滥。</div></div>
+    <div class="row"><div class="k">与 M1 的分工</div><div class="t">M1 五年之锚是<b>纯价格</b>指标（对均线偏离），对「盈利驱动的上涨」不敏感；M15 是<b>估值</b>指标，盈利恶化时即使价格不涨 PE 也会升（分母塌）。两者背离往往是信号：价格新低而 PE 分位不新低 ＝ 盈利预期在下修，估值底未确认。</div></div>
   </div></details>
 </div>
 
@@ -879,7 +880,8 @@ function buildSummary(){
     add('15 · 万得全A 动态PE(FY2)', fmt(c.pe,2)+' 倍',
       c.pctile<=20?'近十年便宜 20% 区':(c.pctile>=60?'近十年偏贵区间':'近十年中位区间'),
       c.pctile<=20?'cold':(c.pctile>=60?'hot':'mid'),
-      `近十年分位 ${fmt(c.pctile,1)}%；20/40/60 分位线 ${fmt(c.q20,1)} / ${fmt(c.q40,1)} / ${fmt(c.q60,1)} 倍`); }
+      `近十年分位 ${fmt(c.pctile,1)}%；20/40/60 分位线 ${fmt(c.q20,1)} / ${fmt(c.q40,1)} / ${fmt(c.q60,1)} 倍`
+      + (c.ttm ? `；PE(TTM) ${fmt(c.ttm,2)} 倍、十年分位 ${fmt(c.ttm_pctile,1)}%` : '；PE(TTM) 数据缺失')); }
 
   let html = '<table><thead><tr><th>指标</th><th>当前值</th><th>读数</th><th>备注</th></tr></thead><tbody>'
     + rows.map(r=>`<tr><td>${r.name}</td><td><b>${r.val}</b></td>
@@ -1839,6 +1841,12 @@ function rM15(){
       c.pctile<=20?'近十年最便宜 20% 区间':(c.pctile>=60?'近十年偏贵区间':'近十年中位区间')],
     ['20/40/60 分位线', fmt(q[0],2)+' / '+fmt(q[1],2)+' / '+fmt(q[2],2), 'neu',
       c.pe<q[0]?'当前在 20% 线下方':(c.pe>q[2]?'当前在 60% 线上方':'当前在 20~60% 线之间')],
+    ['PE(TTM) 十年分位', c.ttm?fmt(c.ttm_pctile,1)+'%':'—',
+      c.ttm?(c.ttm_pctile<=20?'cold':(c.ttm_pctile>=60?'hot':'neu')):'neu',
+      c.ttm?('PE(TTM) '+fmt(c.ttm,2)+' 倍；十年 20/40/60 线 '
+             +fmt(c.ttm_q20,1)+'/'+fmt(c.ttm_q40,1)+'/'+fmt(c.ttm_q60,1)
+             +'；全史分位 '+fmt(c.ttm_pctile_all,1)+'%')
+           :'PE(TTM) 缓存缺失（_pe_fetch.py --tail-only）'],
     ['历史极值', fmt(c.low,2)+' ~ '+fmt(c.high,2), 'neu',
       '最低 '+c.lowd+' ／ 最高 '+c.highd+'（'+fmt(c.n)+' 交易日）'],
   ]);
@@ -1847,6 +1855,7 @@ function rM15(){
     ['看什么','<b>红线＝万得全A 动态市盈率 FY2</b>（全市场总市值 ÷ <b>次年</b>一致预测净利润）；三条水平虚线＝<b>近十年 20%（蓝）/ 40%（黑）/ 60%（黄）分位</b>。当前线在哪两条之间，就是估值水位图的坐标。'],
     ['怎么用','① <b>压入 20% 线以下</b>：近十年最便宜的 20% 时段（2012-12、2014-06、2018-10、2022-10、2024-01 均在此区域，事后看都是阶段大底）；② <b>越过 60% 线</b>：偏贵，配合 M13 拥挤度、M5 顶部共振判断减仓；③ 分位是「相对近十年自己」的位置——盈利中枢变了会漂移，须与 M1 五年之锚、M8 股息率交叉验证。'],
     ['口径披露','<b>与原图完全同口径</b>：动态市盈率 FY2 ＝ 万得全A(881001.WI) 总市值 ÷ 次年一致预测净利润，直接取 Wind 的「次年一致预测市盈率 PE_FY2」字段（预测年度随日期滚动，2026-11-30 对应 2027E）。曲线＝月度一致预期快照（锚点逐月点查）× 周频总市值合成，故日间波动来自总市值、预期斜率来自分析师修订，两者都是真实值，非插值造形。参考图起点 2016-11 已覆盖。'],
+    ['PE(TTM) 十年分位（第二列）','卡片右上另披露 <b>PE(TTM) 近十年分位</b>：TTM 用<b>已实现</b>盈利（Wind EDB M0330161，1999 起日历日频，十年窗口＝最近 3650 个日历日）。它和 FY2 的分位差是有效信号：<b>FY2 分位 &gt; TTM 分位 ⇒ 市场在给「明年盈利下滑」打折</b>（预期先行转弱）；<b>FY2 分位 &lt; TTM 分位 ⇒ 市场在买「明年盈利修复」</b>。两口径分母不同（前瞻 vs 回溯），绝对倍数不可直接相减，<b>只比百分位</b>。'],
     ['与 M1 分工','M1 是纯价格指标（对五年均线偏离），对盈利驱动的行情不敏感；M15 是估值指标。<b>价格新低而 PE 分位不新低＝盈利在下修</b>，估值底未确认——两者背离本身就是信号。'],
   ], `当前 <b class="${clsK}">${fmt(c.pe,2)} 倍</b>（${c.date}），处近十年 <b>${fmt(c.pctile,1)}%</b> 分位：`
     + (c.pctile<=20 ? '<b>已压入近十年最便宜区间</b>（20% 线下方），历史上该区域多为阶段底部。'
@@ -1887,15 +1896,16 @@ function rM15(){
         for(let i=0;i<ps.length;i++){
           const x=ps[i].value;
           if(x===null||x===undefined||isNaN(x)) continue;
-          if(ps[i].seriesName==='万得全A PE(TTM)'){ v=Number(x); break; }
+          if(ps[i].seriesName==='万得全A 动态PE(FY2)'){ v=Number(x); break; }
         }
         if(v===null) return '<b>'+ps[0].axisValue+'</b>';
         const zone = v<=q[0]?'近十年便宜 20% 区':(v>=q[2]?'近十年偏贵区':'近十年中位区');
         const col = v<=q[0]?'#0f9960':(v>=q[2]?'#d13a34':'#1f2328');
-        return '<b>'+ps[0].axisValue+'</b><br/>PE(TTM)：<b style="color:'+col+'">'+fmt(v,2)+' 倍</b><br/>'+zone;
+        return '<b>'+ps[0].axisValue+'</b><br/>动态PE(FY2)：<b style="color:'+col+'">'+fmt(v,2)+' 倍</b><br/>'+zone
+             + (c.ttm ? '<br/><span style="color:#8b95a3">（PE(TTM) 十年分位见右上角）</span>' : '');
       }},
     series:[
-      line('万得全A PE(TTM)', raw, C.up, {
+      line('万得全A 动态PE(FY2)', raw, C.up, {
         markLine:{silent:true, symbol:'none', data:mlData}})
     ]
   }));
