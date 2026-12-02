@@ -24,6 +24,13 @@ header{background:linear-gradient(135deg,#1e293b,#334155);color:#fff;padding:30p
 header .wrap{padding-bottom:0}
 h1{font-size:23px;font-weight:650;letter-spacing:.3px}
 .sub{color:#c7d0da;font-size:13px;margin-top:7px}
+.subrow{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.rng{display:flex;flex:0 0 auto;margin-top:5px;border:1px solid var(--line);border-radius:7px;overflow:hidden}
+.rng button{background:#fff;border:0;padding:3px 11px;font-size:12px;line-height:1.6;color:#5b6472;
+  cursor:pointer;font-family:inherit;transition:background .15s,color .15s}
+.rng button+button{border-left:1px solid var(--line)}
+.rng button:hover{background:#f3f4f6;color:#1f2328}
+.rng button.on{background:#1f2328;color:#fff}
 .meta{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);
   border-radius:20px;padding:4px 13px;font-size:12px;color:#e8eef5}
@@ -542,7 +549,7 @@ footer{color:var(--tx3);font-size:12px;text-align:center;padding:26px 0 0;border
   <h2>15 · 万得全A估值（动态PE·FY2 近十年分位） <span class="tag">全市场估值</span><span class="tag sub2">Wind 一致预期 FY2</span></h2>
   <div class="lead">万得全A 的<b>动态市盈率（FY2 ＝ 总市值 ÷ 次年一致预测净利润）</b>，2016-11 起逐月一致预期快照 × 周频总市值合成，叠加<b>近十年 20 / 50 / 80 百分位</b>三条水平线（20% ＝便宜边界、50% ＝中位数、80% ＝贵边界）。这是<b>前瞻口径</b>的全市场估值温度计：与 M1 五年之锚（价格 vs 均线）互补 —— 均线量「贵不贵于自己的趋势」，PE 量「贵不贵于明年盈利」。<b>想看已实现盈利口径（PE-TTM），见下一张卡 M15b。</b></div>
   <div class="kpis" id="m15k"></div>
-  <div class="sub" id="m15sub">万得全A 动态市盈率 FY2（左轴 倍）· <span style="color:#2f7fd1">蓝虚线＝近十年 20% 分位</span> · <span style="color:#1f2328">黑虚线＝50% 分位（中位数）</span> · <span style="color:#f59e0b">黄虚线＝80% 分位</span> · 右端点线＝按 27E 净利润测算 PE（平均/最小，若可得）</div>
+  <div class="sub" id="m15sub">万得全A 动态市盈率 FY2（左轴 倍）· <span style="color:#2f7fd1">蓝虚线＝近十年 20% 分位</span> · <span style="color:#1f2328">黑虚线＝50% 分位（中位数）</span> · <span style="color:#f59e0b">黄虚线＝80% 分位</span> · 右端点线＝按 27E 净利润测算 PE（平均/最小，若可得）· 本卡成立以来即 2016-11（约 9.8 年），故无「成立以来」切换</div>
   <div class="chart xlg" id="m15c"></div>
   <div id="m15h"></div>
   <details><summary>指标说明 · 两个口径（FY2 / TTM）/ 分位线怎么读 / 27E 测算</summary>
@@ -560,7 +567,10 @@ footer{color:var(--tx3);font-size:12px;text-align:center;padding:26px 0 0;border
   <h2>15b · 万得全A估值（PE-TTM 十年分位） <span class="tag">全市场估值</span><span class="tag sub2">Wind EDB 官方日频</span></h2>
   <div class="lead">万得全A 的<b>滚动市盈率 PE(TTM) = 总市值 ÷ 过去12个月已实现净利润</b>，Wind EDB 官方日频，<b>1999-12-30 起全史</b>，叠加<b>近十年 20 / 50 / 80 百分位</b>三条水平线（20% ＝便宜边界、50% ＝中位数、80% ＝贵边界）。这是<b>回溯口径</b>的估值温度计：分母是已经赚到的钱，不含任何分析师预期。<br><b>为什么单独成卡</b>：TTM 与 M15 的动态 PE(FY2) 分母含义相反（已实现 vs 明年预期），当前倍数 19.98 vs 14.28 差 5.7 倍，<b>混在同一条轴或同一条分位线上必然误读</b>。而这张卡的十年分位是<b>真正成立的十年</b>（1999 起全史覆盖），M15 的 FY2 只有 5.9 年。</div>
   <div class="kpis" id="m15bk"></div>
-  <div class="sub" id="m15bsub">万得全A PE(TTM)（左轴 倍）· <span style="color:#2f7fd1">蓝虚线＝近十年 20% 分位</span> · <span style="color:#1f2328">黑虚线＝50% 分位（中位数）</span> · <span style="color:#f59e0b">黄虚线＝80% 分位</span> · 曲线 2005 起，按周采样（分位用日频全样本）</div>
+  <div class="subrow">
+    <div class="sub" id="m15bsub">万得全A PE(TTM)（左轴 倍）· <span style="color:#2f7fd1">蓝虚线＝近十年 20% 分位</span> · <span style="color:#1f2328">黑虚线＝50% 分位（中位数）</span> · <span style="color:#f59e0b">黄虚线＝80% 分位</span> · 默认近十年，可切成立以来（2005 起）· 均按周采样，分位用日频全样本</div>
+    <div class="rng" id="m15br"><button data-r="10" class="on">近十年</button><button data-r="all">成立以来</button></div>
+  </div>
   <div class="chart xlg" id="m15bc"></div>
   <div id="m15bh"></div>
   <details><summary>指标说明 · 口径定义 / 十年窗口怎么切 / 与 M15 的分工与读法</summary>
@@ -607,6 +617,22 @@ function ttPos(point, params, dom, rect, size){
 }
 const cls = v => v>0?'up':(v<0?'down':'neu');
 
+// 分位函数反查：pl 是 101 点（pl[i] = 第 i 百分位对应的值），返回 v 所处的百分位（0~100）。
+// 只传 101 个数而非原始样本，插值误差 < 0.5 个百分位，远小于显示精度（0.1%）。
+function pctOf(pl, v){
+  if(!pl || pl.length<2) return null;
+  if(v===null || v===undefined || isNaN(v)) return null;
+  const n = pl.length-1;
+  if(v<=pl[0]) return 0;
+  if(v>=pl[n]) return 100;
+  for(let i=1;i<=n;i++){
+    if(v<=pl[i]){
+      const a=pl[i-1], b=pl[i];
+      return (i-1 + (b>a ? (v-a)/(b-a) : 0)) * 100/n;
+    }
+  }
+  return 100;
+}
 function pctile(arr, v){
   const a = arr.filter(x=>x!==null && x!==undefined && !isNaN(x)).slice().sort((x,y)=>x-y);
   if(!a.length || v===null || isNaN(v)) return null;
@@ -1800,8 +1826,8 @@ function rM14(){
     yAxis:{type:'value', min:200, scale:true, axisLine:{show:false}, axisTick:{show:false},
       axisLabel:{fontSize:11,color:'#8b95a3',formatter:'{value}%'},
       splitLine:{lineStyle:{color:'#f0f1f3'}}},
-    dataZoom:[{type:'inside',start:0,end:100},
-              {type:'slider',height:16,bottom:6,start:0,end:100}],
+    dataZoom:[{type:'inside',start:_zS,end:100},
+              {type:'slider',height:16,bottom:6,start:_zS,end:100}],
     tooltip:{trigger:'axis', confine:false, position:ttPos, padding:[3,6],
       extraCssText:'box-shadow:0 2px 8px rgba(0,0,0,.12);border-radius:4px;',
       textStyle:{fontSize:10,lineHeight:14},
@@ -1883,14 +1909,16 @@ function rM15(){
     + (c.pe_avg27e ? ` 按 27E 净利润测算 PE：平均口径 ${fmt(c.pe_avg27e,2)} 倍`
        + (c.pe_min27e ? `、最小口径 ${fmt(c.pe_min27e,2)} 倍。` : '。') : ''));
 
-  const mlData=[
-    {yAxis:q[0], lineStyle:{color:'#2f7fd1',type:'dashed',width:1.3},
-     label:{formatter:'20% 分位 '+fmt(q[0],1),fontSize:10,color:'#2f7fd1',position:'insideStartTop'}},
-    {yAxis:q[1], lineStyle:{color:'#1f2328',type:'dashed',width:1.3},
-     label:{formatter:'50% 分位 '+fmt(q[1],1),fontSize:10,color:'#1f2328',position:'insideStartTop'}},
-    {yAxis:q[2], lineStyle:{color:'#f59e0b',type:'dashed',width:1.3},
-     label:{formatter:'80% 分位 '+fmt(q[2],1),fontSize:10,color:'#f59e0b',position:'insideStartTop'}}
+  // 三条分位虚线：lineWidth / dash 样式完全一致（1.6px），避免深浅色造成视觉粗细不一
+  const QR = [
+    {v:q[0], c:'#2f7fd1', t:'20% 分位'},
+    {v:q[1], c:'#1f2328', t:'50% 分位'},
+    {v:q[2], c:'#f59e0b', t:'80% 分位'}
   ];
+  const mlData = QR.map(function(r){
+    return {yAxis:r.v, lineStyle:{color:r.c,type:'dashed',width:1.6},
+      label:{formatter:r.t+' '+fmt(r.v,1),fontSize:10,color:r.c,position:'insideStartTop'}};
+  });
   if(c.pe_avg27e) mlData.push({yAxis:c.pe_avg27e, lineStyle:{color:'#b91c1c',type:'dotted',width:1.4},
      label:{formatter:'27E均值测算 '+fmt(c.pe_avg27e,1),fontSize:10,color:'#b91c1c',position:'insideEndTop'}});
   if(c.pe_min27e) mlData.push({yAxis:c.pe_min27e, lineStyle:{color:'#94a3b8',type:'dotted',width:1.4},
@@ -1917,10 +1945,15 @@ function rM15(){
           if(ps[i].seriesName==='万得全A 动态PE(FY2)'){ v=Number(x); break; }
         }
         if(v===null) return '<b>'+ps[0].axisValue+'</b>';
-        const zone = v<=q[0]?'近十年便宜 20% 区':(v>=q[2]?'近十年贵 20% 区':'近十年中位区');
-        const col = v<=q[0]?'#0f9960':(v>=q[2]?'#d13a34':'#1f2328');
-        return '<b>'+ps[0].axisValue+'</b><br/>动态PE(FY2)：<b style="color:'+col+'">'+fmt(v,2)+' 倍</b><br/>'+zone
-             ;
+        const r = pctOf(c.pctl, v);
+        const col = r===null?'#1f2328':(r<=20?'#0f9960':(r>=80?'#d13a34':'#1f2328'));
+        let tt = '<b>'+ps[0].axisValue+'</b><br/>动态PE(FY2)：<b style="color:'+col+'">'+fmt(v,2)+' 倍</b>';
+        if(r!==null){
+          const hi = v>c.pctl[c.pctl.length-1], lo = v<c.pctl[0];
+          tt += '<br/>十年百分位：<b style="color:'+col+'">'+fmt(r,1)+'%</b>'
+              + (hi?'（高于十年最高 '+fmt(c.high,2)+'）':(lo?'（低于十年最低 '+fmt(c.low,2)+'）':''));
+        }
+        return tt;
       }},
     series:[
       line('万得全A 动态PE(FY2)', raw, C.up, {
@@ -1967,14 +2000,24 @@ function rM15b(){
       : '位于 50%~80% 分位之间，<b>中性偏贵</b>。')
     + ` 十年区间 ${fmt(c.low,2)} ~ ${fmt(c.high,2)} 倍。`);
 
-  const mlData=[
-    {yAxis:q[0], lineStyle:{color:'#2f7fd1',type:'dashed',width:1.3},
-     label:{formatter:'20% 分位 '+fmt(q[0],1),fontSize:10,color:'#2f7fd1',position:'insideStartTop'}},
-    {yAxis:q[1], lineStyle:{color:'#1f2328',type:'dashed',width:1.3},
-     label:{formatter:'50% 分位 '+fmt(q[1],1),fontSize:10,color:'#1f2328',position:'insideStartTop'}},
-    {yAxis:q[2], lineStyle:{color:'#f59e0b',type:'dashed',width:1.3},
-     label:{formatter:'80% 分位 '+fmt(q[2],1),fontSize:10,color:'#f59e0b',position:'insideStartTop'}}
+  // 三条分位虚线：lineWidth / dash 样式完全一致（1.6px），避免深浅色造成视觉粗细不一
+  const QR = [
+    {v:q[0], c:'#2f7fd1', t:'20% 分位'},
+    {v:q[1], c:'#1f2328', t:'50% 分位'},
+    {v:q[2], c:'#f59e0b', t:'80% 分位'}
   ];
+  const mlData = QR.map(function(r){
+    return {yAxis:r.v, lineStyle:{color:r.c,type:'dashed',width:1.6},
+      label:{formatter:r.t+' '+fmt(r.v,1),fontSize:10,color:r.c,position:'insideStartTop'}};
+  });
+
+  // 默认视图 = 近十年：y 轴自动收紧到 13~25，三条分位线才拉得开；
+  // 「成立以来」会因 2007 年的 52.88 倍把 y 轴撑到 55，分位线全挤在底部。
+  let _i10 = 0;
+  if(c.y10 && ds.length){
+    for(let i=0;i<ds.length;i++){ if(String(ds[i])>=String(c.y10)){ _i10 = i; break; } }
+  }
+  const _zS = ds.length>1 ? (_i10/(ds.length-1))*100 : 0;
 
   chart($('m15bc'), baseOpt({
     grid:{left:52,right:22,top:22,bottom:46},
@@ -1997,15 +2040,41 @@ function rM15b(){
           if(ps[i].seriesName==='万得全A PE(TTM)'){ v=Number(x); break; }
         }
         if(v===null) return '<b>'+ps[0].axisValue+'</b>';
-        const zone = v<=q[0]?'近十年便宜 20% 区':(v>=q[2]?'近十年贵 20% 区':'近十年中位区');
-        const col = v<=q[0]?'#0f9960':(v>=q[2]?'#d13a34':'#1f2328');
-        return '<b>'+ps[0].axisValue+'</b><br/>PE(TTM)：<b style="color:'+col+'">'+fmt(v,2)+' 倍</b><br/>'+zone;
+        const r = pctOf(c.pctl, v);
+        const col = r===null?'#1f2328':(r<=20?'#0f9960':(r>=80?'#d13a34':'#1f2328'));
+        let tt = '<b>'+ps[0].axisValue+'</b><br/>PE(TTM)：<b style="color:'+col+'">'+fmt(v,2)+' 倍</b>';
+        if(r!==null){
+          const hi = v>c.pctl[c.pctl.length-1], lo = v<c.pctl[0];
+          tt += '<br/>十年百分位：<b style="color:'+col+'">'+fmt(r,1)+'%</b>'
+              + (hi?'（高于十年最高 '+fmt(c.high,2)+'）':(lo?'（低于十年最低 '+fmt(c.low,2)+'）':''));
+        }
+        return tt;
       }},
     series:[
       line('万得全A PE(TTM)', raw, C.up, {
         markLine:{silent:true, symbol:'none', data:mlData}})
     ]
   }));
+
+  // 区间切换：近十年 / 成立以来（dispatche 到两个 dataZoom，inside + slider）
+  const wrap = $('m15br');
+  if(wrap && !wrap.getAttribute('data-bound')){
+    wrap.setAttribute('data-bound','1');
+    const inst = echarts.getInstanceByDom($('m15bc'));
+    if(inst){
+      wrap.querySelectorAll('button').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          const all = btn.getAttribute('data-r')==='all';
+          const sv = all ? 0 : _zS;
+          [0,1].forEach(function(k){
+            inst.dispatchAction({type:'dataZoom', dataZoomIndex:k, start:sv, end:100});
+          });
+          wrap.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
+          btn.classList.add('on');
+        });
+      });
+    }
+  }
 }
 
 // ---- 说明表 ----

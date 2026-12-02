@@ -1810,6 +1810,11 @@ def main(deep=True):
             _q50 = float(np.percentile(_w.values, 50))
             _q80 = float(np.percentile(_w.values, 80))
             _pctile = float((_w.values <= _cur_pe).mean()) * 100.0
+            # 分位函数（101 点，pctl[i] = 第 i 百分位对应的 PE）：给前端 tooltip 反查
+            #   「这个点处于十年第几百分位」。只传 101 个数（约 0.8KB），不传 3651 个原始样本，
+            #   插值误差 < 0.5 个百分位，远小于显示精度（0.1%）。
+            _pctl = [round(float(x), 4) for x in np.percentile(_w.values, np.arange(0, 101))]
+            _y10 = _w.index[0].strftime("%Y-%m-%d")
             # 27E 测算线（由 _pe_fy2_fetch.py --compose 算好直接读，避免重复解析）
             _pe_avg = _pe_min = None
             _fj = os.path.join(CACHE, "pe_fwd2.json")
@@ -1826,6 +1831,7 @@ def main(deep=True):
                         "pe": round(_cur_pe, 3),
                         "q20": round(_q20, 2), "q50": round(_q50, 2), "q80": round(_q80, 2),
                         "pctile": round(_pctile, 1),
+                        "pctl": _pctl, "y10": _y10,
                         "pe_avg27e": round(_pe_avg, 2) if _pe_avg else None,
                         "pe_min27e": round(_pe_min, 2) if _pe_min else None,
                         "low": round(float(_s15.min()), 2),
@@ -1875,6 +1881,9 @@ def main(deep=True):
             _b_q50 = float(np.percentile(_b_w.values, 50))
             _b_q80 = float(np.percentile(_b_w.values, 80))
             _b_pct = float((_b_w.values <= _b_now).mean()) * 100.0
+            # 同上：十年样本的 101 点分位函数 + 十年起点（前端默认缩放到十年、tooltip 反查百分位）
+            _b_pctl = [round(float(x), 4) for x in np.percentile(_b_w.values, np.arange(0, 101))]
+            _b_y10 = _b_w.index[0].strftime("%Y-%m-%d")
             _b_pct_all = float((_s15b.values <= _b_now).mean()) * 100.0
             # 绘图序列：周频采样（每 ISO 周最后一点）
             _b_week = _s15b.groupby([_s15b.index.isocalendar().year.values,
@@ -1885,6 +1894,7 @@ def main(deep=True):
                         "pe": round(_b_now, 2),
                         "q20": round(_b_q20, 2), "q50": round(_b_q50, 2), "q80": round(_b_q80, 2),
                         "pctile": round(_b_pct, 1),
+                        "pctl": _b_pctl, "y10": _b_y10,
                         "pctile_all": round(_b_pct_all, 1),
                         "low": round(float(_b_w.min()), 2),
                         "lowd": _b_w.idxmin().strftime("%Y-%m-%d"),
