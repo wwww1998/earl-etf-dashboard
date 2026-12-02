@@ -1809,6 +1809,13 @@ def main(deep=True):
             _q20 = float(np.percentile(_w.values, 20))
             _q50 = float(np.percentile(_w.values, 50))
             _q80 = float(np.percentile(_w.values, 80))
+            # 中线（2026-12-02 用户要求）：取 20 分位与 80 分位的**算术中点**，
+            #   使「蓝线→中线」与「中线→黄线」两段在图上**视觉等距**。
+            #   ⚠️ PE 分布右偏，几何上真实 50% 分位并不在中间（实测 FY2：q20=12.15、q50=13.74、
+            #   q80=15.81 ⇒ 到上沿 2.07 倍、到下沿 1.59 倍）。用户明确选「等距」而非「真实中位数」，
+            #   故中线 = (q20+q80)/2，标签写「20-80 中点」**不写「50% 分位」**，避免口径误导。
+            #   q50 仍保留在 data.json 里（供 tooltip / 校验用），但不再画线。
+            _qmid = (_q20 + _q80) / 2.0
             _pctile = float((_w.values <= _cur_pe).mean()) * 100.0
             # 分位函数（101 点，pctl[i] = 第 i 百分位对应的 PE）：给前端 tooltip 反查
             #   「这个点处于十年第几百分位」。只传 101 个数（约 0.8KB），不传 3651 个原始样本，
@@ -1830,6 +1837,7 @@ def main(deep=True):
                 "cur": {"date": _s15.index[-1].strftime("%Y-%m-%d"),
                         "pe": round(_cur_pe, 3),
                         "q20": round(_q20, 2), "q50": round(_q50, 2), "q80": round(_q80, 2),
+                        "qmid": round(_qmid, 2),
                         "pctile": round(_pctile, 1),
                         "pctl": _pctl, "y10": _y10,
                         "pe_avg27e": round(_pe_avg, 2) if _pe_avg else None,
@@ -1844,7 +1852,8 @@ def main(deep=True):
             SRC["m15"] = ("万得全A 动态市盈率 FY2（总市值 ÷ 次年一致预测净利润，"
                           "Wind get_index_fundamentals 逐月点查 + 周频总市值合成）")
             log(f"  M15 万得全A估值 OK（{_s15.index[-1]:%Y-%m-%d} PE-FY2={_cur_pe:.2f}，"
-                f"分位 {_pctile:.1f}%，20/50/80={_q20:.2f}/{_q50:.2f}/{_q80:.2f}"
+                f"分位 {_pctile:.1f}%，20/中点/80={_q20:.2f}/{_qmid:.2f}/{_q80:.2f}"
+                f"（真实中位数 {_q50:.2f}，不画线）"
                 f"；27E 测算 平均 {_pe_avg if _pe_avg else '-'} / 最小 {_pe_min if _pe_min else '-'}）")
         else:
             log("  M15 万得全A估值 跳过：cache/pe_fy2.csv 缺失或过短（先跑 _pe_fy2_fetch.py）")
@@ -1880,6 +1889,8 @@ def main(deep=True):
             _b_q20 = float(np.percentile(_b_w.values, 20))
             _b_q50 = float(np.percentile(_b_w.values, 50))
             _b_q80 = float(np.percentile(_b_w.values, 80))
+            # 中线同上：取 20/80 分位算术中点，保证两段视觉等距（真实中位数不画线，仅留存数值）
+            _b_qmid = (_b_q20 + _b_q80) / 2.0
             _b_pct = float((_b_w.values <= _b_now).mean()) * 100.0
             # 同上：十年样本的 101 点分位函数 + 十年起点（前端默认缩放到十年、tooltip 反查百分位）
             _b_pctl = [round(float(x), 4) for x in np.percentile(_b_w.values, np.arange(0, 101))]
@@ -1893,6 +1904,7 @@ def main(deep=True):
                 "cur": {"date": _b_date.strftime("%Y-%m-%d"),
                         "pe": round(_b_now, 2),
                         "q20": round(_b_q20, 2), "q50": round(_b_q50, 2), "q80": round(_b_q80, 2),
+                        "qmid": round(_b_qmid, 2),
                         "pctile": round(_b_pct, 1),
                         "pctl": _b_pctl, "y10": _b_y10,
                         "pctile_all": round(_b_pct_all, 1),
@@ -1912,7 +1924,8 @@ def main(deep=True):
             SRC["m15b"] = ("Wind EDB M0330161 滚动市盈率(TTM):万得全A指数"
                            "（1999-12-30 起日历日频，图上按周采样，分位统计用日频全样本）")
             log(f"  M15b 万得全A PE(TTM) OK（{_b_date:%Y-%m-%d} PE={_b_now:.2f}，"
-                f"十年分位 {_b_pct:.1f}%，20/50/80={_b_q20:.2f}/{_b_q50:.2f}/{_b_q80:.2f}，"
+                f"十年分位 {_b_pct:.1f}%，20/中点/80={_b_q20:.2f}/{_b_qmid:.2f}/{_b_q80:.2f}"
+                f"（真实中位数 {_b_q50:.2f}），"
                 f"十年区间 {float(_b_w.min()):.2f}~{float(_b_w.max()):.2f}（{len(_b_w)} 日）；"
                 f"全史分位 {_b_pct_all:.1f}%，全史 {float(_s15b.min()):.2f}~{float(_s15b.max()):.2f}）")
         else:
