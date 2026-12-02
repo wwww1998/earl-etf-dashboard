@@ -1804,11 +1804,11 @@ def main(deep=True):
             _s15 = None
         if _s15 is not None and len(_s15) > 100:
             _cur_pe = float(_s15.iloc[-1])
-            # 近十年分位（2500 交易日窗口，样本不足则用全部）
+            # 三条水平线 = 近十年 PE 分布的 20 / 50 / 80 百分位（用户指定口径，2026-12-02 由 20/40/60 改）
             _w = _s15.iloc[-2500:] if len(_s15) >= 2500 else _s15
             _q20 = float(np.percentile(_w.values, 20))
-            _q40 = float(np.percentile(_w.values, 40))
-            _q60 = float(np.percentile(_w.values, 60))
+            _q50 = float(np.percentile(_w.values, 50))
+            _q80 = float(np.percentile(_w.values, 80))
             _pctile = float((_w.values <= _cur_pe).mean()) * 100.0
             # 27E 测算线（由 _pe_fy2_fetch.py --compose 算好直接读，避免重复解析）
             _pe_avg = _pe_min = None
@@ -1824,7 +1824,7 @@ def main(deep=True):
                 "data": pack(_s15.index, _s15),
                 "cur": {"date": _s15.index[-1].strftime("%Y-%m-%d"),
                         "pe": round(_cur_pe, 3),
-                        "q20": round(_q20, 2), "q40": round(_q40, 2), "q60": round(_q60, 2),
+                        "q20": round(_q20, 2), "q50": round(_q50, 2), "q80": round(_q80, 2),
                         "pctile": round(_pctile, 1),
                         "pe_avg27e": round(_pe_avg, 2) if _pe_avg else None,
                         "pe_min27e": round(_pe_min, 2) if _pe_min else None,
@@ -1838,7 +1838,7 @@ def main(deep=True):
             SRC["m15"] = ("万得全A 动态市盈率 FY2（总市值 ÷ 次年一致预测净利润，"
                           "Wind get_index_fundamentals 逐月点查 + 周频总市值合成）")
             log(f"  M15 万得全A估值 OK（{_s15.index[-1]:%Y-%m-%d} PE-FY2={_cur_pe:.2f}，"
-                f"分位 {_pctile:.1f}%，20/40/60={_q20:.2f}/{_q40:.2f}/{_q60:.2f}"
+                f"分位 {_pctile:.1f}%，20/50/80={_q20:.2f}/{_q50:.2f}/{_q80:.2f}"
                 f"；27E 测算 平均 {_pe_avg if _pe_avg else '-'} / 最小 {_pe_min if _pe_min else '-'}）")
         else:
             log("  M15 万得全A估值 跳过：cache/pe_fy2.csv 缺失或过短（先跑 _pe_fy2_fetch.py）")
@@ -1872,8 +1872,8 @@ def main(deep=True):
             if len(_b_w) < 250:            # 缓存不全时退回全样本，避免算出假分位
                 _b_w = _s15b
             _b_q20 = float(np.percentile(_b_w.values, 20))
-            _b_q40 = float(np.percentile(_b_w.values, 40))
-            _b_q60 = float(np.percentile(_b_w.values, 60))
+            _b_q50 = float(np.percentile(_b_w.values, 50))
+            _b_q80 = float(np.percentile(_b_w.values, 80))
             _b_pct = float((_b_w.values <= _b_now).mean()) * 100.0
             _b_pct_all = float((_s15b.values <= _b_now).mean()) * 100.0
             # 绘图序列：周频采样（每 ISO 周最后一点）
@@ -1883,7 +1883,7 @@ def main(deep=True):
                 "data": pack(_b_week.index, _b_week),
                 "cur": {"date": _b_date.strftime("%Y-%m-%d"),
                         "pe": round(_b_now, 2),
-                        "q20": round(_b_q20, 2), "q40": round(_b_q40, 2), "q60": round(_b_q60, 2),
+                        "q20": round(_b_q20, 2), "q50": round(_b_q50, 2), "q80": round(_b_q80, 2),
                         "pctile": round(_b_pct, 1),
                         "pctile_all": round(_b_pct_all, 1),
                         "low": round(float(_b_w.min()), 2),
@@ -1902,7 +1902,7 @@ def main(deep=True):
             SRC["m15b"] = ("Wind EDB M0330161 滚动市盈率(TTM):万得全A指数"
                            "（1999-12-30 起日历日频，图上按周采样，分位统计用日频全样本）")
             log(f"  M15b 万得全A PE(TTM) OK（{_b_date:%Y-%m-%d} PE={_b_now:.2f}，"
-                f"十年分位 {_b_pct:.1f}%，20/40/60={_b_q20:.2f}/{_b_q40:.2f}/{_b_q60:.2f}，"
+                f"十年分位 {_b_pct:.1f}%，20/50/80={_b_q20:.2f}/{_b_q50:.2f}/{_b_q80:.2f}，"
                 f"十年区间 {float(_b_w.min()):.2f}~{float(_b_w.max()):.2f}（{len(_b_w)} 日）；"
                 f"全史分位 {_b_pct_all:.1f}%，全史 {float(_s15b.min()):.2f}~{float(_s15b.max()):.2f}）")
         else:
