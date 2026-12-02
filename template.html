@@ -1826,8 +1826,12 @@ function rM14(){
     yAxis:{type:'value', min:200, scale:true, axisLine:{show:false}, axisTick:{show:false},
       axisLabel:{fontSize:11,color:'#8b95a3',formatter:'{value}%'},
       splitLine:{lineStyle:{color:'#f0f1f3'}}},
-    dataZoom:[{type:'inside',start:_zS,end:100},
-              {type:'slider',height:16,bottom:6,start:_zS,end:100}],
+    // ⚠️ 原来写的是 start:_zS —— 但 rM14 里**从未定义过 _zS**（它只存在于 rM15b 的块级作用域）
+    //   ⇒ 求值 option 时抛 ReferenceError，chart() 根本没被调用，卡片只剩 KPI、图区空白。
+    //   本卡不设默认缩放：全史仅 14 年 / 3439 个交易日，且 2013-06-24 的 208.81% 是全史最低，
+    //   任何「近 N 年」默认都会把这个极值裁掉，与 KPI「历史极值」自相矛盾。
+    dataZoom:[{type:'inside',start:0,end:100},
+              {type:'slider',height:16,bottom:6,start:0,end:100}],
     tooltip:{trigger:'axis', confine:false, position:ttPos, padding:[3,6],
       extraCssText:'box-shadow:0 2px 8px rgba(0,0,0,.12);border-radius:4px;',
       textStyle:{fontSize:10,lineHeight:14},
