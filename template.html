@@ -1058,13 +1058,17 @@ function rM1b(){
             return p.marker + ' ' + p.seriesName + '：<b>' + (p.value==null?'—':fmt(p.value,2)) + '</b>';
           }).join('<br/>');
           var di = ps[0].dataIndex;
-          var v = m.data.cols[0][di], ma = m.data.cols[1][di];
-          var ratio = (v!=null && ma!=null && ma>0) ? (v-ma)/ma*100 : null;
-          var cls = (ratio!=null && ratio!==0) ? (ratio<0?'#16a34a':'#dc2626') : '#8b95a3';
-          var ratioStr = (ratio==null) ? '—' : (ratio>0?'+':'')+ratio.toFixed(2)+'%';
+          var v = m.data.cols[0][di], ma = m.data.cols[1][di], bot = m.data.cols[2][di];
+          // 两个偏离的口径与 KPI 第 4/5 格一致：抄底线＝MA1250×0.8，向量的是「距抄底区域还有多远」
+          var rBot = (v!=null && bot!=null && bot>0) ? (v-bot)/bot*100 : null;
+          var rMa  = (v!=null && ma!=null  && ma>0)  ? (v-ma)/ma*100   : null;
+          var cOf = function(r){ return (r==null||r===0) ? '#8b95a3' : (r<0?'#16a34a':'#dc2626'); };
+          var sOf = function(r){ return (r==null) ? '—' : (r>0?'+':'')+r.toFixed(2)+'%'; };
           return '<b>'+ps[0].axisValue+'</b><br/>'+rows
-            + '<br/><span style="color:#8b95a3">当日偏离 (收盘−均线)/均线：</span>'
-            + '<b style="color:'+cls+'">'+ratioStr+'</b>';
+            + '<br/><span style="color:#8b95a3">偏离抄底线 (收盘−抄底线)/抄底线：</span>'
+            + '<b style="color:'+cOf(rBot)+'">'+sOf(rBot)+'</b>'
+            + '<br/><span style="color:#8b95a3">偏离 MA1250 (收盘−五年均线)/五年均线：</span>'
+            + '<b style="color:'+cOf(rMa)+'">'+sOf(rMa)+'</b>';
         }},
      dataZoom:[{type:'inside'},{type:'slider',height:16,bottom:6}]});
 }
