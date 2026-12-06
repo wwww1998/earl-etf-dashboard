@@ -1882,6 +1882,28 @@ def main(deep=True):
         if _s15b is not None and len(_s15b) > 250:
             _b_now = float(_s15b.iloc[-1])
             _b_date = _s15b.index[-1]
+            # 日期标签归到**最近交易日**：EDB 是日历日序列（周末/长假照常出行、取值沿用最近水平），
+            #   直接拿末端日期会把「当前」显示成周日（2026-12-06 实测：标签 12-06，值 19.6991，
+            #   而 12-04 收盘是 19.6971，展示均四舍五入为 19.70）。
+            # 用户 2026-12-06 决策：**只改标签，不动任何统计口径** —— 把序列切成交易日会重算十年分位，
+            #   使已发布的 67.4% / 19.19 中点前后不一致。故 _b_w、q20/qmid/q80、pctl、极值全部
+            #   仍按日历日全样本计算，只有 _b_lbl 换成年月日意义上的最近交易日。
+            # 兜底：日历缺失、或日历本身滞后超 10 天（说明 wind881001 没跟上，此时回退反而错标），
+            #   保持原末端日期不动。
+            _b_lbl = _b_date
+            _b_lbl_note = ""
+            try:
+                _cal_p = os.path.join(CACHE, "wind881001.csv")
+                if os.path.exists(_cal_p):
+                    _cd = pd.to_datetime(pd.read_csv(_cal_p, dtype={"date": str})["date"],
+                                         format="%Y-%m-%d", errors="coerce").dropna().sort_values()
+                    _cd = _cd[_cd <= _b_date]
+                    if len(_cd) and (_b_date - _cd.iloc[-1]).days <= 10:
+                        _b_lbl = _cd.iloc[-1]
+                        if _b_lbl != _b_date:
+                            _b_lbl_note = "，标签取最近交易日（EDB 为日历日序列）"
+            except Exception:
+                pass
             # 十年窗口：按**日历日**切 3650 天（EDB 是日历日序列，按行数取会算错年份）
             _b_w = _s15b[_s15b.index >= (_b_date - pd.Timedelta(days=3650))]
             if len(_b_w) < 250:            # 缓存不全时退回全样本，避免算出假分位
@@ -1901,7 +1923,7 @@ def main(deep=True):
                                      _s15b.index.isocalendar().week.values]).tail(1)
             M["m15b"] = {
                 "data": pack(_b_week.index, _b_week),
-                "cur": {"date": _b_date.strftime("%Y-%m-%d"),
+                "cur": {"date": _b_lbl.strftime("%Y-%m-%d"),
                         "pe": round(_b_now, 2),
                         "q20": round(_b_q20, 2), "q50": round(_b_q50, 2), "q80": round(_b_q80, 2),
                         "qmid": round(_b_qmid, 2),
@@ -1923,7 +1945,8 @@ def main(deep=True):
                         "all_highd": _s15b.idxmax().strftime("%Y-%m-%d")}}
             SRC["m15b"] = ("Wind EDB M0330161 滚动市盈率(TTM):万得全A指数"
                            "（1999-12-30 起日历日频，图上按周采样，分位统计用日频全样本）")
-            log(f"  M15b 万得全A PE(TTM) OK（{_b_date:%Y-%m-%d} PE={_b_now:.2f}，"
+            log(f"  M15b 万得全A PE(TTM) OK（{_b_lbl:%Y-%m-%d}{_b_lbl_note}"
+                f"［EDB 末端 {_b_date:%Y-%m-%d}］ PE={_b_now:.2f}，"
                 f"十年分位 {_b_pct:.1f}%，20/中点/80={_b_q20:.2f}/{_b_qmid:.2f}/{_b_q80:.2f}"
                 f"（真实中位数 {_b_q50:.2f}），"
                 f"十年区间 {float(_b_w.min()):.2f}~{float(_b_w.max()):.2f}（{len(_b_w)} 日）；"
