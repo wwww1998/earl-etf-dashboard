@@ -2056,6 +2056,26 @@ def main(deep=True):
         log("   数据截止：全站最新 " + out["latest"] + "；滞后卡片（沿用最近可得数据）-> "
             + ", ".join(f"{k}={v}" for k, v in sorted(_stale.items(), key=lambda x: x[1])))
 
+    # 🔧 2026-12-08 提速：内容与上一版一致时**沿用旧 updated**。
+    #    原因：updated 是纯时间戳，每轮必变 ⇒ data.json / data.js 的 blob 必变 ⇒
+    #    _gh_deploy 必然重传 3.4MB index.html + 2.2MB data.json + version.txt（实测这一段 40~60s），
+    #    而页面上其实一个数字都没变（夜里每小时补跑一次就是这个场景）。
+    #    沿用旧戳后 blob 逐字节相同，deploy 直接打 [同] 跳过上传，一轮能从 3.4min 缩到 1min 级。
+    _prev_updated = None
+    try:
+        with open(os.path.join(BASE, "data.json"), encoding="utf-8") as _f:
+            _prev = json.load(_f)
+        _prev_updated = _prev.get("updated")
+        _cmp_new = dict(out)
+        _cmp_old = dict(_prev)
+        _cmp_new.pop("updated", None)
+        _cmp_old.pop("updated", None)
+        if _prev_updated and _cmp_new == _cmp_old:
+            out["updated"] = _prev_updated
+            log("   内容与上一版逐字段相同 ⇒ 沿用 updated=%s（deploy 将判为无变化）" % _prev_updated)
+    except Exception:
+        pass
+
     raw = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
     _atomic_write(os.path.join(BASE, "data.json"), raw)
     _atomic_write(os.path.join(BASE, "data.js"), "window.DATA=" + raw + ";")
