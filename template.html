@@ -149,7 +149,7 @@ footer{color:var(--tx3);font-size:12px;text-align:center;padding:26px 0 0;border
   <a href="#m5">5 顶部共振·债基</a><a href="#m5b">5b 顶部共振·易方达</a>
   <a href="#m6">6 规模风格轮动</a><a href="#m7">7 成长价值轮动</a><a href="#m8">8 红利股息率</a>
   <a href="#m9">9 红利40日收益差</a><a href="#m10">10 红利回归·价格</a><a href="#m10b">10b 红利回归·全收益</a>
-  <a href="#m11">11 红利AH收益差</a><a href="#m12">12 沪深300估值</a><a href="#m13">13 交易集中度</a><a href="#m14">14 融资盘担保比例</a><a href="#m15">15 万得全A估值·FY2</a><a href="#m15b">15b 万得全A·PE(TTM)</a>
+  <a href="#m11">11 红利AH收益差</a><a href="#m12">12 沪深300估值</a><a href="#m13">13 交易集中度</a><a href="#m14">14 融资盘担保比例</a><a href="#m15">15 万得全A估值·FY2</a><a href="#m15b">15b 万得全A·PE(TTM)</a><a href="#m16">16 格雷厄姆指数</a>
   <a href="#note">口径说明</a>
 </div></nav>
 
@@ -584,6 +584,29 @@ footer{color:var(--tx3);font-size:12px;text-align:center;padding:26px 0 0;border
   </div></details>
 </div>
 
+<!-- ============ M16 格雷厄姆指数（股债性价比） ============ -->
+<div class="card" id="m16">
+  <h2>16 · 格雷厄姆指数（股债性价比） <span class="tag">股债性价比</span><span class="tag sub2">Wind PE(TTM) × 中债登 10Y</span></h2>
+  <div class="lead"><b>格雷厄姆指数 ＝ 100 ÷ 万得全A PE(TTM) − 中债10年期国债到期收益率(%)</b>，即<b>股票盈利收益率（E/P）高出无风险利率的那部分</b>。这就是格雷厄姆在《聪明的投资者》里那条判据的连续化版本：<b>盈利收益率要显著高于无风险利率，股票才值得买</b>。数值越高 ⇒ <b>股票相对债券越便宜</b>。<br>它与 M15b 共用同一个 PE(TTM) 分子，但问的是<b>两个不同的问题</b>：<b>M15b 问「贵不贵于自己的历史」，本卡问「贵不贵于债券」</b>。利率是估值的地心引力 —— 10 年期国债已降到 <b>1.54%</b> 的历史低位，同样的 PE 在债券视角下会更「便宜」，<b>这正是本卡与 PE 分位常常给出不同结论的原因</b>。</div>
+  <div class="kpis" id="m16k"></div>
+  <div class="subrow">
+    <div class="sub" id="m16sub">左轴均为 %（同一刻度，故「红线 ＝ 蓝线 − 灰线」可肉眼验算）· <span style="color:#d13a34">红实线＝格雷厄姆指数</span> · <span style="color:#2f7fd1">蓝虚线＝盈利收益率 100/PE</span> · <span style="color:#94a3b8">灰线＝10年国债收益率</span> · <span style="color:#1f2328">黑虚线＝近十年 20-80 中点</span> · 默认近十年，可切 2006 起 · 曲线按周采样，分位与极值用日频全样本</div>
+    <div class="rng" id="m16r"><button data-r="10" class="on">近十年</button><button data-r="all">2006 起</button></div>
+  </div>
+  <div class="chart xlg" id="m16c"></div>
+  <div id="m16h"></div>
+  <details><summary>指标说明 · 口径定义 / 为什么分子必须用万得全A的PE / 分位方向为什么与PE卡相反 / 分位线怎么读 / 与 M15b 的分工</summary>
+  <div class="exp">
+    <div class="row"><div class="k">口径定义</div><div class="t"><b>格雷厄姆指数 = 100 ÷ PE(TTM) − 10年期国债到期收益率(%)</b>，两项都以百分数表示，故相减后仍是<b>百分点（pp）</b>。<br>· <b>100 ÷ PE(TTM)</b> ＝ 盈利收益率 E/P，即「按当前市值买下全部 A 股，靠盈利多少年回本」的倒数。万得全A 当前 PE 19.75 倍 ⇒ 盈利收益率 5.06%。<br>· <b>10年期国债</b> ＝ 无风险利率，当前 1.5368%（中债登官方曲线）。<br>· 相减得 3.53%，含义是「<b>承担股市风险，比拿无风险国债多赚 3.53 个百分点的盈利收益率</b>」—— 这是风险溢价的<u>盈利收益率口径</u>，不是股息率口径（后者见 M8/M9）。</div></div>
+    <div class="row"><div class="k">⚠️ 分子为什么必须是万得全A 的 PE</div><div class="t">这是复刻理杏仁原图<b>最容易翻车的一步</b>。原图那条红线看着像「上证指数的格雷厄姆指数」，其实<b>分子是万得全A(881001.WI) 的 PE(TTM)</b>，上证指数收盘在图上只作对照。<br>实测比对：把<b>上证自己的 PE</b> 代入同一公式，得到的是 <b>4.2%~7.1%</b> 的另一条曲线，形状与数值都对不上原图。像素级反解原图后与各候选序列求相关：上证 <b>0.838</b>、中证全指 0.931、中证流通 0.935、<b>万得全A 0.994（平均误差 −0.021pp、MAE 0.043pp）</b> ⇒ 锁定万得全A。<br><span style="color:#5b6472">锚点核对：2022-04-26 复算 3.75%（原图 3.78%）、2026-11-26 复算 3.71%（原图 3.73%），系统性低 2~3bp，来自 PE 快照时点与国债收益率取整，量级正常。</span></div></div>
+    <div class="row"><div class="k">⚠️ 分位方向与 PE 卡相反</div><div class="t"><b>本卡：分位越高 ⇒ 股票越便宜</b>（格雷厄姆指数越高越好）。<b>M15b：分位越低 ⇒ 股票越便宜</b>（PE 越低越好）。<br>为保持一致的红绿语义（<b>红＝便宜/机会、绿＝贵/风险</b>），本卡把 <b>80% 分位线画成蓝色</b>（便宜端）、<b>20% 分位线画成黄色</b>（贵端），与 PE 卡正好上下颠倒 —— <b>看颜色记语义，别看颜色记位置</b>。<br><span style="color:#5b6472">若把本卡的 20%/80% 线按 PE 卡的直觉去读，结论会完全反过来，这是本卡唯一的阅读陷阱。</span></div></div>
+    <div class="row"><div class="k">分位线怎么读</div><div class="t">三条水平线＝<b>近十年格雷厄姆指数分布</b>的 <b>20 分位 / 20-80 中点 / 80 分位</b>：<br>· <b>越过蓝色 80% 线</b> ⇒ 进入近十年<b>最便宜的 20% 时段</b>（股债性价比最高的区域）；<br>· <b>跌破黄色 20% 线</b> ⇒ 进入近十年<b>最贵的 20% 时段</b>；<br>· <b>黑线是 20-80 中点</b>（等距中线）—— 分布右偏，真实中位数并不在正中，<b>黑线不是「50% 分位」</b>，要判严格中位数请看「近十年分位」百分比本身。<br><span style="color:#5b6472">⚠️ 十年窗口按<b>最近 3650 个日历日</b>切（不是 3650 行）；窗口内不足 250 点则退回全样本，宁可放大窗口也不算出假分位。</span></div></div>
+    <div class="row"><div class="k">为什么从 2006 起（而不是像 M15b 从 1999 起）</div><div class="t">限定起点的是<b>分母</b>：中债登官方 10 年期国债收益率曲线的按年 XLSX 最早到 <b>2006-03-01</b>。分子（万得全A PE）虽然 1999 就有，但没有利率就构不成格雷厄姆指数。<br>起点没有让本卡失去关键信息：<b>2007-08 的 −2.71%</b>（PE 大泡沫期，盈利收益率被 4%+ 的利率彻底反超）与 <b>2014-01 的 4.88%</b>（钱荒后股债双杀的估值底）这两个最重要的极值点都在区间内。<br><span style="color:#5b6472">序列对齐方式：以「国债有报价的交易日」为基准轴，PE 前向填充对其（PE 是日历日序列、周末持值）。这样每个点都是「两个分量当天都真实存在」，极值日天然落在交易日上，不会把极值标到周六。</span></div></div>
+    <div class="row"><div class="k">与 M15b / M8 的分工</div><div class="t">三张卡都用 PE 或国债，但回答三个不同的问题，<b>不要互相替代</b>：<br>· <b>M15b（PE-TTM 十年分位）</b>：贵不贵于<b>自己的历史</b>。μ 随盈利结构与利率中枢漂移，牛市里常常「分位很低但其实不便宜」。<br>· <b>M16（本卡）</b>：贵不贵于<b>债券</b>。把利率当作分母的锚，解决「PE 处于中位数但国债收益率只有 1.5%」这类场景的定价问题。<br>· <b>M8/M9（红利股息率 − 国债）</b>：同一套股债性价比思路，但用<b>股息率</b>而非盈利收益率，只覆盖<b>红利板块</b>。本卡是<b>全市场</b>口径。<br><span style="color:#5b6472">⚠️ 盈利收益率（含留存收益）系统性高于股息率（只含分红），两者数值不可直接比较，只可各自看分位。</span></div></div>
+    <div class="row"><div class="k">怎么用（与 M1 / M13 交叉验证）</div><div class="t">① <b>格雷厄姆指数进入近十年最便宜 20%</b>（蓝线上方）＋ <b>M1 五年之锚偏离为负、M13 拥挤度不高</b> ⇒ 估值、价格、拥挤度三重共振的底部区域，历史上这类组合胜率最高。<br>② <b>跌破 20% 黄线</b>（近十年最贵 20%）＋ M13 拥挤度 >45% ⇒ 典型的「贵且拥挤」，减仓优先级最高。<br>③ <b>与 M15b 背离时最值得看</b>：PE 分位不低（自身历史偏贵）但本卡分位很高（相对债券依然便宜）⇒ 说明<b>贵是因为盈利下台阶+利率更低</b>，不是泡沫；反之 PE 分位很低、本卡分位也低 ⇒ <b>盈利收益率已接近甚至低于国债</b>，是真正的估值顶（2007 与 2015 都是这种形态）。</div></div>
+  </div></details>
+</div>
+
 <div class="card" id="note">
   <h2>口径与替代说明 <span class="tag warn">必读</span></h2>
   <div class="lead">原文的图表基于 Wind 数据，部分标的无免费公开数据源。下表逐条披露本页的替代口径与影响方向 —— 请务必在阅读结论前先看这里。</div>
@@ -777,7 +800,7 @@ const CARD_MODS = {
   m1:['m1'], m1b:['m1b'], m2:['m2'], m3:['m3'], m3b:['m3b'], m4:['m4'],
   m5:['m5'], m5b:['m5b'], m6:['m6a','m6b','m6c'], m7:['m7'], m8:['m8'],
   m9:['m9'], m10:['m10'], m10b:['m10b'], m11:['m11'], m12:['m12'], m13:['m13'],
-  m14:['m14'], m15:['m15'], m15b:['m15b']
+  m14:['m14'], m15:['m15'], m15b:['m15b'], m16:['m16']
 };
 function asofOf(k){
   const a = D.asof || {};
@@ -931,6 +954,12 @@ function buildSummary(){
       c.pctile<=20?'近十年便宜 20% 区':(c.pctile>=80?'近十年偏贵区间':'近十年中位区间'),
       c.pctile<=20?'cold':(c.pctile>=80?'hot':'mid'),
       `近十年分位 ${fmt(c.pctile,1)}%（十年窗口严格成立）；20/中点/80 分位线 ${fmt(c.q20,1)} / ${fmt(c.qmid,1)} / ${fmt(c.q80,1)} 倍（中点＝20-80 等距中线，真实中位数 ${fmt(c.q50,1)}）；全史(1999起)分位 ${fmt(c.pctile_all,1)}%`); }
+  if(M.m16){ const c=M.m16.cur;
+    // ⚠️ 方向与 PE 卡相反：格雷厄姆指数越高＝股票相对债券越便宜
+    add('16 · 格雷厄姆指数（股债性价比）', fmt(c.graham,2)+'%',
+      c.pctile>=80?'股债性价比处十年高位/股票偏便宜':(c.pctile<=20?'股债性价比处十年低位/股票偏贵':'中性'),
+      c.pctile>=80?'cold':(c.pctile<=20?'hot':'mid'),
+      `＝盈利收益率 ${fmt(c.erp,2)}% − 10Y国债 ${fmt(c.y10,2)}%；近十年分位 ${fmt(c.pctile,1)}%（<b>越高越便宜</b>，与 PE 卡相反）；2006起分位 ${fmt(c.pctile_all,1)}%`); }
 
   let html = '<table><thead><tr><th>指标</th><th>当前值</th><th>读数</th><th>备注</th></tr></thead><tbody>'
     + rows.map(r=>`<tr><td>${r.name}</td><td><b>${r.val}</b></td>
@@ -2094,6 +2123,138 @@ function rM15b(){
   }
 }
 
+// ---- M16 格雷厄姆指数（股债性价比） ----
+// ⚠️ 方向约定：本卡「分位越高 ⇒ 股票越便宜」，与 M15/M15b 的 PE 卡**相反**。
+//   为保住全站一致的红绿语义（红＝便宜/机会、绿＝贵/风险），
+//   故把 **80% 分位线画成蓝色（便宜端）、20% 分位线画成黄色（贵端）**，位置与 PE 卡上下颠倒。
+//   注意：这里**只共用颜色语义，不复用任何跨函数变量**（曾因跨函数引用 _zS 导致整图空白）。
+function rM16(){
+  const m=M.m16;
+  if(!m){ const el=$('m16'); if(el) el.style.display='none';
+          const nv=document.querySelector('a[href="#m16"]'); if(nv) nv.style.display='none';
+          return; }
+  const c=m.cur;
+  const dat=m.data||{}, ds=dat.dates||[], cols=dat.cols||[];
+  const g=cols[0]||[], erp=cols[1]||[], y10=cols[2]||[];
+  const q=[c.q20,c.qmid,c.q80];               // qmid = (q20+q80)/2，等距中线，非 50% 分位
+  // 便宜 ⇒ up(红)，贵 ⇒ down(绿)
+  const cls  = c.pctile>=80 ? 'up'   : (c.pctile<=20 ? 'down' : 'neu');
+
+  $('m16k').innerHTML = kpi([
+    ['格雷厄姆指数', fmt(c.graham,2)+'%', cls, c.date + '　＝' + fmt(c.erp,2) + '% − ' + fmt(c.y10,2) + '%'],
+    ['近十年分位', fmt(c.pctile,1)+'%', cls,
+      c.pctile>=80?'近十年最便宜 20% 区间（越高越便宜）'
+        :(c.pctile<=20?'近十年最贵 20% 区间（越低越贵）':'近十年中位区间')],
+    ['盈利收益率 100/PE', fmt(c.erp,2)+'%', 'neu',
+      'PE(TTM) '+fmt(c.pe,2)+' 倍（与 M15b 同源，Wind EDB M0330161）'],
+    ['10 年期国债', fmt(c.y10,2)+'%', 'neu',
+      '中债登官方曲线；' + (c.y10<2?'已处历史低位，利率这侧几乎没有安全垫剩余':'—')],
+    ['20/中点/80 分位线', fmt(q[0],2)+' / '+fmt(q[1],2)+' / '+fmt(q[2],2), 'neu',
+      c.graham>q[2] ? '当前在 80% 线上方（十年最便宜 20% 区）'
+        :(c.graham<q[0] ? '当前在 20% 线下方（十年最贵 20% 区）'
+        :(c.graham>q[1] ? '当前在 20% 线与中点之间（偏贵半区）'
+                        :'当前在中点与 80% 线之间（偏便宜半区）'))],
+  ]);
+
+  how('m16h','使用方法 · 格雷厄姆指数（股债性价比）',[
+    ['看什么','<b>红实线＝格雷厄姆指数＝盈利收益率 − 10年国债收益率</b>；<span style="color:#2f7fd1">蓝虚线＝盈利收益率(100/PE)</span>、<span style="color:#94a3b8">灰线＝10年国债</span>，三条同一 % 刻度，<b>红线恰好等于蓝线减灰线</b>，可肉眼验算分解。三条水平虚线是近十年分布的 <b>20% 分位（黄，贵端）／20-80 中点（黑）／80% 分位（蓝，便宜端）</b>。'],
+    ['⚠️ 分位方向与 PE 卡相反','<b>本卡分位越高 ⇒ 股票越便宜</b>（格雷厄姆指数越高越好）；<b>M15b 的 PE 分位越低才越便宜</b>。为保住「红＝便宜、绿＝贵」的全站语义，本卡把 80% 线画蓝、20% 线画黄，位置与 PE 卡上下颠倒 —— <b>看颜色记语义，千万别按 PE 卡的直觉套位置</b>，否则结论会完全反过来。'],
+    ['怎么用','① <b>越过蓝色 80% 线</b>：进入近十年最便宜 20% 时段，配合 M1 偏离为负 + M13 拥挤度不高 ⇒ 估值/价格/拥挤度三重共振的底部区；② <b>跌破黄色 20% 线</b>：近十年最贵 20%，配合 M13 >45% ⇒ 「贵且拥挤」，减仓优先级最高；③ <b>与 M15b 背离最有信息量</b>：PE 分位不低但本卡分位高 ⇒ 贵源于盈利下台阶 + 利率更低，不是泡沫；PE 分位低但本卡分位也低 ⇒ 盈利收益率已接近国债，是真正的估值顶（2007、2015 都是这种形态）。'],
+    ['口径定义','<b>格雷厄姆指数 = 100 ÷ PE(TTM) − 10年国债收益率(%)</b>，两项都是百分数，相减仍是<i>百分点</i>。<b>分子必须是万得全A(881001.WI) 的 PE(TTM)</b>，<u>不是上证的 PE</u> —— 用上证 PE 代入会得到 4.2%~7.1% 的另一条曲线，与理杏仁原图形状数值都不符（像素反解相关：上证 0.838 / 中证全指 0.931 / 万得全A <b>0.994</b>）。上证收盘在原图里只是对照线。'],
+    ['为什么从 2006 起','限定起点的是<b>分母</b>：中债登官方 10 年期国债收益率曲线按年打包，最早到 <b>2006-03-01</b>。分子 1999 年就有，但没有利率构不成格雷厄姆指数。起点未损失关键信息：<b>2007-08 的 −2.71%</b>（PE 泡沫期，盈利收益率被利率反超）与 <b>2014-01 的 4.88%</b>（钱荒后估值底）两个极值点都在区间内。'],
+    ['对齐方式','以<b>国债有报价的交易日</b>为基准轴，PE（日历日序列、周末持值）前向填充对齐。这样每个点都是「两个分量当天都真实存在」，极值日天然落在交易日上，不会像日历代数那样把极值标到周六。十年窗口按<b>最近 3650 个日历日</b>切（不是 3650 行），窗口内不足 250 点则退回全样本。'],
+    ['与 M8/M9 的区别','M8/M9 是同一套股债性价比思路，但用<b>股息率</b>（只含分红）且只覆盖<b>红利板块</b>；本卡用<b>盈利收益率</b>（含留存收益）覆盖<b>全市场</b>。⚠️ 两者数值不可直接比较（盈利收益率系统性更高），只可各自看分位。'],
+  ], `当前 <b class="${cls}">${fmt(c.graham,2)}%</b>（${c.date}）＝ 盈利收益率 <b>${fmt(c.erp,2)}%</b> − 10年国债 <b>${fmt(c.y10,2)}%</b>，处近十年 <b>${fmt(c.pctile,1)}%</b> 分位、2006 起全史 <b>${fmt(c.pctile_all,1)}%</b> 分位：`
+    + (c.pctile>=80 ? '<b>已进入近十年最便宜 20% 区间</b>，股票相对债券的性价比处于十年高位。'
+      : c.pctile<=20 ? '<b>已跌入近十年最贵 20% 区间</b>，股票相对债券明显偏贵，注意与 M13 拥挤度共振。'
+      : c.graham>q[1] ? '位于中点与 80% 线之间，<b>股债性价比偏正面（偏便宜半区）</b>。'
+      : '位于 20% 线与中点之间，<b>股债性价比偏负面（偏贵半区）</b>。')
+    + ` 十年区间 ${fmt(c.low,2)}% ~ ${fmt(c.high,2)}%，全史（2006 起）${fmt(c.all_low,2)}% ~ ${fmt(c.all_high,2)}%。`);
+
+  // 三条分位虚线：线宽/虚线样式统一 1.6px；颜色语义见函数头注释（蓝＝便宜端、黄＝贵端）
+  const QR16 = [
+    {v:q[0], c:'#f59e0b', t:'20% 分位（贵端）'},
+    {v:q[1], c:'#1f2328', t:'20-80 中点'},
+    {v:q[2], c:'#2f7fd1', t:'80% 分位（便宜端）'}
+  ];
+  const ml16 = QR16.map(function(r){
+    return {yAxis:r.v, lineStyle:{color:r.c,type:'dashed',width:1.6},
+      label:{formatter:r.t+' '+fmt(r.v,2),fontSize:10,color:r.c,position:'insideStartTop'}};
+  });
+
+  // 默认视图 = 近十年；「2006 起」把 2007 的 −2.71% 与 2014 的 4.88% 一起放出来
+  let _i16 = 0;
+  if(c.w10 && ds.length){
+    for(let i=0;i<ds.length;i++){ if(String(ds[i])>=String(c.w10)){ _i16 = i; break; } }
+  }
+  const _z16 = ds.length>1 ? (_i16/(ds.length-1))*100 : 0;
+
+  chart($('m16c'), baseOpt({
+    grid:{left:52,right:22,top:22,bottom:46},
+    xAxis:xAxis(ds),
+    yAxis:{type:'value', scale:true, axisLine:{show:false}, axisTick:{show:false},
+      axisLabel:{fontSize:11,color:'#8b95a3',formatter:'{value}%'},
+      splitLine:{lineStyle:{color:'#f0f1f3'}}},
+    dataZoom:[{type:'inside',start:_z16,end:100},
+              {type:'slider',height:16,bottom:6,start:_z16,end:100}],
+    tooltip:{trigger:'axis', confine:false, position:ttPos, padding:[3,6],
+      extraCssText:'box-shadow:0 2px 8px rgba(0,0,0,.12);border-radius:4px;',
+      textStyle:{fontSize:10,lineHeight:14},
+      axisPointer:{type:'cross', lineStyle:{color:'#cbd5e1'}},
+      formatter:function(ps){
+        if(!ps||!ps.length) return '';
+        let gv=null, ev=null, yv=null;
+        for(let i=0;i<ps.length;i++){
+          const x=ps[i].value;
+          if(x===null||x===undefined||isNaN(x)) continue;
+          const n=ps[i].seriesName;
+          if(n==='格雷厄姆指数') gv=Number(x);
+          else if(n==='盈利收益率 100/PE') ev=Number(x);
+          else if(n==='10年期国债') yv=Number(x);
+        }
+        if(gv===null) return '<b>'+ps[0].axisValue+'</b>';
+        const r = pctOf(c.pctl, gv);
+        // 分位越高＝越便宜 ⇒ 高分位用红、低分位用绿（与 PE 卡相反）
+        const col = r===null?'#1f2328':(r>=80?'#d13a34':(r<=20?'#0f9960':'#1f2328'));
+        let tt = '<b>'+ps[0].axisValue+'</b><br/>格雷厄姆指数：<b style="color:'+col+'">'+fmt(gv,2)+'%</b>';
+        if(r!==null){
+          const hi = gv>c.pctl[c.pctl.length-1], lo = gv<c.pctl[0];
+          tt += '<br/>十年百分位：<b style="color:'+col+'">'+fmt(r,1)+'%</b>'
+              + (r>=80?'（便宜端）':(r<=20?'（贵端）':''))
+              + (hi?'（高于十年最高）':(lo?'（低于十年最低）':''));
+        }
+        if(ev!==null) tt += '<br/>盈利收益率：'+fmt(ev,2)+'%';
+        if(yv!==null) tt += '<br/>10年国债：'+fmt(yv,2)+'%';
+        return tt;
+      }},
+    series:[
+      line('格雷厄姆指数', g, C.up, {lineStyle:{width:1.9,color:C.up},
+        markLine:{silent:true, symbol:'none', data:ml16}}),
+      line('盈利收益率 100/PE', erp, '#2f7fd1', {lineStyle:{width:1.1,color:'#2f7fd1',type:'dashed',opacity:0.75}}),
+      line('10年期国债', y10, '#94a3b8', {lineStyle:{width:1.1,color:'#94a3b8',opacity:0.85}})
+    ]
+  }));
+
+  const wrap = $('m16r');
+  if(wrap && !wrap.getAttribute('data-bound')){
+    wrap.setAttribute('data-bound','1');
+    const inst = echarts.getInstanceByDom($('m16c'));
+    if(inst){
+      wrap.querySelectorAll('button').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          const all = btn.getAttribute('data-r')==='all';
+          const sv = all ? 0 : _z16;
+          [0,1].forEach(function(k){
+            inst.dispatchAction({type:'dataZoom', dataZoomIndex:k, start:sv, end:100});
+          });
+          wrap.querySelectorAll('button').forEach(function(x){ x.classList.remove('on'); });
+          btn.classList.add('on');
+        });
+      });
+    }
+  }
+}
+
 // ---- 说明表 ----
 function rNote(){
   const n=D.notes||[];
@@ -2155,6 +2316,7 @@ if(!D.updated){
   if(has('m14','m14k',['m14c'])) safe('m14', rM14);
   if(has('m15','m15k',['m15c'])) safe('m15', rM15);
   if(has('m15b','m15bk',['m15bc'])) safe('m15b', rM15b);
+  if(has('m16','m16k',['m16c'])) safe('m16', rM16);
   safe('note', rNote); safe('nav', navSpy); safe('asof', stampAsOf);
 
   // 关键：页面/容器布局稳定后再整体 resize 一次，确保曲线在预览与 iframe 中可见

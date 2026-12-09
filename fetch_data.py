@@ -1956,6 +1956,102 @@ def main(deep=True):
     except Exception as e:
         log(f"  M15b 万得全A PE(TTM) 失败: {e}")
 
+    # ---------- M16 格雷厄姆指数（股债性价比） ----------
+    # 定义（理杏仁原图口径，2026-12-09 复刻已验证）：
+    #     格雷厄姆指数 = 100 ÷ 万得全A PE(TTM) − 中债10年期国债到期收益率(%)
+    #   即「股票盈利收益率(E/P) − 无风险利率」，本质是**股债相对定价的超额收益率**。
+    #   ⚠️ 方向与 PE 卡相反：**数值越高 ⇒ 股票相对债券越便宜**（PE 是越低越便宜）。
+    #
+    # 分子：cache/windpe881001.csv（Wind EDB M0330161，1999 起日历日频，与 M15b 同源）
+    # 分母：本文件的 rates（中债登官方年度 XLSX 合并，2006-03-01 起）
+    #   ⭐ 刻意**不新建抓取链路**：cn10y 已被 M2 股债性价比、M8/M9 红利风险溢价共用，
+    #     复用同一条序列 ⇒ 三张卡的「10Y 国债」永远同值，不会出现两张卡利率打架。
+    #   交叉验证（2026-12-09）：中债登 cb10y 1.5368% ＝ Wind EDB M1000037 银行间10Y 1.5368%。
+    #   注：Wind 的 S0059749「中债国债到期收益率:10年」本账号**无权限**（EWind code 1008），
+    #      M1002716 是**远期**收益率（12-08 为 2.2267%），都不是本卡要的即期值。
+    #
+    # 复刻原图最易翻车的点（已记录在 graham 复刻项目里）：分子**不是上证指数的 PE**，
+    #   而是万得全A(881001.WI) 的 PE(TTM)。用上证自己的 PE 代入会得到 4.2%~7.1% 的另一条
+    #   曲线，形状与数值都对不上原图（上证 corr 0.838 vs 万得全A corr 0.994）。
+    try:
+        _p16 = os.path.join(CACHE, "windpe881001.csv")
+        if os.path.exists(_p16) and rates is not None and len(rates):
+            _d16 = pd.read_csv(_p16, dtype={"date": str})
+            _pe16 = pd.Series(
+                pd.to_numeric(_d16["close"], errors="coerce").values,
+                index=pd.to_datetime(_d16["date"], format="%Y-%m-%d", errors="coerce")
+            ).dropna().sort_index()
+            _pe16 = _pe16[~_pe16.index.duplicated()]
+            _r16 = rates.copy()
+            _r16.index = pd.to_datetime(_r16["date"], format="%Y%m%d", errors="coerce")
+            _y16 = pd.to_numeric(_r16["cn10y"], errors="coerce").dropna().sort_index()
+            _y16 = _y16[~_y16.index.duplicated()]
+            # 对齐到**国债交易日**：中债登只出交易日，PE 是日历日序列（周末持值），
+            #   故以 y10 的日期为基准、PE 前向填充 —— 得到的点是「两个分量都真实存在」的交易日。
+            #   这样极值日（2007-08-14 的 −2.61%、2014-01-13 的 4.87%）天然落在交易日上，
+            #   不会像日历代数那样把极值标到周六。
+            _idx16 = _y16.index
+            _pe_on = _pe16.reindex(_idx16).ffill()
+            _g16 = (100.0 / _pe_on - _y16).dropna()
+            if len(_g16) > 250:
+                _g_now = float(_g16.iloc[-1])
+                _g_date = _g16.index[-1]
+                _erp_now = float(100.0 / _pe_on.iloc[-1])
+                _y_now = float(_y16.iloc[-1])
+                # 十年窗口按**日历日** 3650 天切（与 M15b 同规矩：不按行数，否则窗口会被算长）
+                _g_w = _g16[_g16.index >= (_g_date - pd.Timedelta(days=3650))]
+                if len(_g_w) < 250:
+                    _g_w = _g16
+                _g_q20 = float(np.percentile(_g_w.values, 20))
+                _g_q50 = float(np.percentile(_g_w.values, 50))
+                _g_q80 = float(np.percentile(_g_w.values, 80))
+                _g_qmid = (_g_q20 + _g_q80) / 2.0
+                _g_pct = float((_g_w.values <= _g_now).mean()) * 100.0
+                _g_pctl = [round(float(x), 4) for x in np.percentile(_g_w.values, np.arange(0, 101))]
+                _g_w10 = _g_w.index[0].strftime("%Y-%m-%d")
+                _g_pct_all = float((_g16.values <= _g_now).mean()) * 100.0
+                # 绘图序列：周频采样（每 ISO 周最后一点），分位/极值仍用日频全样本
+                _g_week = _g16.groupby([_g16.index.isocalendar().year.values,
+                                        _g16.index.isocalendar().week.values]).tail(1)
+                M["m16"] = {
+                    "data": pack(_g_week.index, _g_week, 100.0 / _pe_on, _y16),
+                    "cur": {"date": _g_date.strftime("%Y-%m-%d"),
+                            "graham": round(_g_now, 4),
+                            "erp": round(_erp_now, 4),
+                            "y10": round(_y_now, 4),
+                            "pe": round(float(_pe_on.iloc[-1]), 2),
+                            "q20": round(_g_q20, 4), "q50": round(_g_q50, 4),
+                            "q80": round(_g_q80, 4), "qmid": round(_g_qmid, 4),
+                            "pctile": round(_g_pct, 1), "pctile_all": round(_g_pct_all, 1),
+                            "pctl": _g_pctl, "w10": _g_w10,
+                            "low": round(float(_g_w.min()), 4),
+                            "lowd": _g_w.idxmin().strftime("%Y-%m-%d"),
+                            "high": round(float(_g_w.max()), 4),
+                            "highd": _g_w.idxmax().strftime("%Y-%m-%d"),
+                            "all_low": round(float(_g16.min()), 4),
+                            "all_lowd": _g16.idxmin().strftime("%Y-%m-%d"),
+                            "all_high": round(float(_g16.max()), 4),
+                            "all_highd": _g16.idxmax().strftime("%Y-%m-%d"),
+                            "n": int(len(_g_w)), "n_all": int(len(_g16)),
+                            "span": "%s ~ %s" % (_g_w.index[0].strftime("%Y-%m"),
+                                                 _g_w.index[-1].strftime("%Y-%m")),
+                            "span_all": "%s ~ %s" % (_g16.index[0].strftime("%Y-%m"),
+                                                     _g16.index[-1].strftime("%Y-%m"))}}
+                SRC["m16"] = ("格雷厄姆指数 = 100÷万得全A PE(TTM) − 中债10年期国债到期收益率(%)；"
+                              "PE 取 Wind EDB M0330161，10Y 取中债登官方曲线（与 M2/M8 同源）")
+                log(f"  M16 格雷厄姆指数 OK（{_g_date:%Y-%m-%d}：{_g_now:.4f}% "
+                    f"= 盈利收益率 {_erp_now:.2f}% − 10Y {_y_now:.4f}%；"
+                    f"十年分位 {_g_pct:.1f}%，20/中点/80={_g_q20:.4f}/{_g_qmid:.4f}/{_g_q80:.4f}"
+                    f"（真实中位数 {_g_q50:.4f}），十年区间 "
+                    f"{float(_g_w.min()):.4f}~{float(_g_w.max()):.4f}（{len(_g_w)} 日）；"
+                    f"全史分位 {_g_pct_all:.1f}%，全史 {float(_g16.min()):.4f}~{float(_g16.max()):.4f}）")
+            else:
+                log(f"  M16 格雷厄姆指数 跳过：只有 {len(_g16)} 个点（中债登 cn10y 覆盖不足）")
+        else:
+            log("  M16 格雷厄姆指数 跳过：windpe881001.csv 或国债收益率缺失")
+    except Exception as e:
+        log(f"  M16 格雷厄姆指数 失败: {e}")
+
     # ---------- 降级说明 ----------
     fb = []
     for k, src in used.items():
@@ -1974,7 +2070,11 @@ def main(deep=True):
                 #   截到全局的 2008 就把它切掉了 —— 这张卡的核心价值之一就是「和 2007 泡沫比」，
                 #   故单独放到 2005（周采样后约 1100 点，thin 后约 650 点，体积增约 40KB）。
                 _from = {"m1": M1_DISPLAY_FROM, "m1b": M1B_DISPLAY_FROM,
-                         "m5": "2007-12-31", "m15b": "2005-01-01"}.get(k, DISPLAY_FROM)
+                         "m5": "2007-12-31", "m15b": "2005-01-01",
+                         # m16 起点=2006-01-01：中债登 10Y 官方序列自 2006-03 起，
+                         #   而 2007-08 的 −2.61%（PE 大泡沫 → 盈利收益率被利率反超）是
+                         #   本卡最有价值的极值点之一，不能被全局 2008 起点切掉。
+                         "m16": "2006-01-01"}.get(k, DISPLAY_FROM)
                 _tr = trim(v, _from)
                 # m14 是「日频阈值」指标：任意单日跌破 227% 都是有效信号，而 thin() 的等间隔
                 # 抽稀会把孤立的破线日整整吞掉 —— 2024-02-02(225.90)/02-05(222.00) 与
@@ -2140,6 +2240,15 @@ def build_notes(used, SRC=None):
              "<b>诚实标注</b>：PE/PB 的长周期历史<b>无官方免费接口</b>，乐咕是业内通用第三方源；"
              "受限于此，本模块三张图均为<b>月频</b>，且 ROE 为 PB/PE 反推的近似值（非财报直接披露的 ROE）。"
              "历史分位按各自序列的全体历史样本计算。"},
+        {"m": "M16", "t": "格雷厄姆指数＝新增卡片（不在原 M1–M12 体系内），双源均为官方/一手",
+         "d": "<b>格雷厄姆指数 = 100 ÷ 万得全A PE(TTM) − 中债10年期国债到期收益率(%)</b>。"
+             "分子取 <b>Wind EDB M0330161</b>（与 M15b 同一条序列，故两卡的 PE 永远同值）；"
+             "分母取 <b>中债登官方 10 年期国债收益率曲线</b>（与 M2、M8/M9 共用同一条 <code>cn10y</code>，"
+             "故全站「10Y 国债」不会出现两套数）。<b>无替代、无估算</b>。"
+             "序列自 <b>2006-03-01</b> 起 —— 限定起点的是分母（中债登官方 XLSX 最早 2006 年），"
+             "分子虽 1999 年即有，但没有利率构不成该指标。"
+             "⚠️ 本卡<b>分位方向与 PE 卡相反</b>：<b>分位越高＝股票相对债券越便宜</b>，"
+             "故图例把 80% 分位画蓝（便宜端）、20% 分位画黄（贵端），与 M15/M15b 上下颠倒。"},
     ]
     return n
 
