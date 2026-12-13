@@ -587,10 +587,10 @@ footer{color:var(--tx3);font-size:12px;text-align:center;padding:26px 0 0;border
 <!-- ============ M16 格雷厄姆指数（股债性价比） ============ -->
 <div class="card" id="m16">
   <h2>16 · 格雷厄姆指数（股债性价比） <span class="tag">股债性价比</span><span class="tag sub2">Wind PE(TTM) × 中债登 10Y</span></h2>
-  <div class="lead"><b>格雷厄姆指数 ＝ 100 ÷ 万得全A PE(TTM) − 中债10年期国债到期收益率(%)</b>，即<b>股票盈利收益率（E/P）高出无风险利率的那部分</b>。这就是格雷厄姆在《聪明的投资者》里那条判据的连续化版本：<b>盈利收益率要显著高于无风险利率，股票才值得买</b>。数值越高 ⇒ <b>股票相对债券越便宜</b>。<br>它与 M15b 共用同一个 PE(TTM) 分子，但问的是<b>两个不同的问题</b>：<b>M15b 问「贵不贵于自己的历史」，本卡问「贵不贵于债券」</b>。利率是估值的地心引力 —— 10 年期国债已降到 <b>1.54%</b> 的历史低位，同样的 PE 在债券视角下会更「便宜」，<b>这正是本卡与 PE 分位常常给出不同结论的原因</b>。</div>
+  <div class="lead"><b>格雷厄姆指数 ＝ 100 ÷ 万得全A PE(TTM) − 中债10年期国债到期收益率(%)</b>，即<b>股票盈利收益率（E/P）高出无风险利率的那部分</b>。这就是格雷厄姆在《聪明的投资者》里那条判据的连续化版本：<b>盈利收益率要显著高于无风险利率，股票才值得买</b>。数值越高 ⇒ <b>股票相对债券越便宜</b>。<br>它与 M15b 共用同一个 PE(TTM) 分子，但问的是<b>两个不同的问题</b>：<b>M15b 问「贵不贵于自己的历史」，本卡问「贵不贵于债券」</b>。利率是估值的地心引力 —— 10 年期国债已降到 <b>1.54%</b> 的历史低位，同样的 PE 在债券视角下会更「便宜」，<b>这正是本卡与 PE 分位常常给出不同结论的原因</b>。<br>图上另用<b style="color:#7c3aed">紫色线</b>画出<b style="color:#7c3aed">上证指数</b>走势（<b>右轴·点位</b>），只作<b>价格对照</b> —— 它不是本卡的分子，也不参与任何计算，<b>两条线的高度差没有含义，看方向即可</b>。</div>
   <div class="kpis" id="m16k"></div>
   <div class="subrow">
-    <div class="sub" id="m16sub">左轴均为 %（同一刻度，故「红线 ＝ 蓝线 − 灰线」可肉眼验算）· <span style="color:#d13a34">红实线＝格雷厄姆指数</span> · <span style="color:#2f7fd1">蓝虚线＝盈利收益率 100/PE</span> · <span style="color:#94a3b8">灰线＝10年国债收益率</span> · <span style="color:#1f2328">黑虚线＝近十年 20-80 中点</span> · 默认近十年，可切 2006 起 · 曲线按周采样，分位与极值用日频全样本</div>
+    <div class="sub" id="m16sub">左轴均为 %（同一刻度，故「红线 ＝ 蓝线 − 灰线」可肉眼验算）· <span style="color:#d13a34">红实线＝格雷厄姆指数</span> · <span style="color:#2f7fd1">蓝虚线＝盈利收益率 100/PE</span> · <span style="color:#94a3b8">灰线＝10年国债收益率</span> · <span style="color:#7c3aed">紫实线＝上证指数（<b>右轴·点位</b>，仅作对照）</span> · <span style="color:#1f2328">黑虚线＝近十年 20-80 中点</span> · 默认近十年，可切 2006 起 · <b>曲线按周采样（每周最后一个交易日）</b>，分位与极值用日频全样本 ⇒ 周内极值不单点标出（如 2007-10-16 盘中 6124 / 收盘 6092，图上取该周收盘 5818）</div>
     <div class="rng" id="m16r"><button data-r="10" class="on">近十年</button><button data-r="all">2006 起</button></div>
   </div>
   <div class="chart xlg" id="m16c"></div>
@@ -598,7 +598,7 @@ footer{color:var(--tx3);font-size:12px;text-align:center;padding:26px 0 0;border
   <details><summary>指标说明 · 口径定义 / 为什么分子必须用万得全A的PE / 分位方向为什么与PE卡相反 / 分位线怎么读 / 与 M15b 的分工</summary>
   <div class="exp">
     <div class="row"><div class="k">口径定义</div><div class="t"><b>格雷厄姆指数 = 100 ÷ PE(TTM) − 10年期国债到期收益率(%)</b>，两项都以百分数表示，故相减后仍是<b>百分点（pp）</b>。<br>· <b>100 ÷ PE(TTM)</b> ＝ 盈利收益率 E/P，即「按当前市值买下全部 A 股，靠盈利多少年回本」的倒数。万得全A 当前 PE 19.75 倍 ⇒ 盈利收益率 5.06%。<br>· <b>10年期国债</b> ＝ 无风险利率，当前 1.5368%（中债登官方曲线）。<br>· 相减得 3.53%，含义是「<b>承担股市风险，比拿无风险国债多赚 3.53 个百分点的盈利收益率</b>」—— 这是风险溢价的<u>盈利收益率口径</u>，不是股息率口径（后者见 M8/M9）。</div></div>
-    <div class="row"><div class="k">⚠️ 分子为什么必须是万得全A 的 PE</div><div class="t">这是复刻理杏仁原图<b>最容易翻车的一步</b>。原图那条红线看着像「上证指数的格雷厄姆指数」，其实<b>分子是万得全A(881001.WI) 的 PE(TTM)</b>，上证指数收盘在图上只作对照。<br>实测比对：把<b>上证自己的 PE</b> 代入同一公式，得到的是 <b>4.2%~7.1%</b> 的另一条曲线，形状与数值都对不上原图。像素级反解原图后与各候选序列求相关：上证 <b>0.838</b>、中证全指 0.931、中证流通 0.935、<b>万得全A 0.994（平均误差 −0.021pp、MAE 0.043pp）</b> ⇒ 锁定万得全A。<br><span style="color:#5b6472">锚点核对：2022-04-26 复算 3.75%（原图 3.78%）、2026-11-26 复算 3.71%（原图 3.73%），系统性低 2~3bp，来自 PE 快照时点与国债收益率取整，量级正常。</span></div></div>
+    <div class="row"><div class="k">⚠️ 分子为什么必须是万得全A 的 PE</div><div class="t">这是复刻理杏仁原图<b>最容易翻车的一步</b>。原图那条红线看着像「上证指数的格雷厄姆指数」，其实<b>分子是万得全A(881001.WI) 的 PE(TTM)</b>，上证指数收盘在图上只作对照（<b>2026-12-13 已把这条对照线补上，紫色、走右轴</b>）。<br>实测比对：把<b>上证自己的 PE</b> 代入同一公式，得到的是 <b>4.2%~7.1%</b> 的另一条曲线，形状与数值都对不上原图。像素级反解原图后与各候选序列求相关：上证 <b>0.838</b>、中证全指 0.931、中证流通 0.935、<b>万得全A 0.994（平均误差 −0.021pp、MAE 0.043pp）</b> ⇒ 锁定万得全A。<br><span style="color:#5b6472">锚点核对：2022-04-26 复算 3.75%（原图 3.78%）、2026-11-26 复算 3.71%（原图 3.73%），系统性低 2~3bp，来自 PE 快照时点与国债收益率取整，量级正常。<br>⚠️ 顺手澄清一个易混点：<b>「上证指数」与「上证指数的 PE」是两个东西</b>。本卡画的是<b>上证指数点位</b>（价格），而踩坑点是<b>拿上证的 PE 当分子</b>（估值）—— 前者可以画，后者不能用。</span></div></div>
     <div class="row"><div class="k">⚠️ 分位方向与 PE 卡相反</div><div class="t"><b>本卡：分位越高 ⇒ 股票越便宜</b>（格雷厄姆指数越高越好）。<b>M15b：分位越低 ⇒ 股票越便宜</b>（PE 越低越好）。<br>为保持一致的红绿语义（<b>红＝便宜/机会、绿＝贵/风险</b>），本卡把 <b>80% 分位线画成蓝色</b>（便宜端）、<b>20% 分位线画成黄色</b>（贵端），与 PE 卡正好上下颠倒 —— <b>看颜色记语义，别看颜色记位置</b>。<br><span style="color:#5b6472">若把本卡的 20%/80% 线按 PE 卡的直觉去读，结论会完全反过来，这是本卡唯一的阅读陷阱。</span></div></div>
     <div class="row"><div class="k">分位线怎么读</div><div class="t">三条水平线＝<b>近十年格雷厄姆指数分布</b>的 <b>20 分位 / 20-80 中点 / 80 分位</b>：<br>· <b>越过蓝色 80% 线</b> ⇒ 进入近十年<b>最便宜的 20% 时段</b>（股债性价比最高的区域）；<br>· <b>跌破黄色 20% 线</b> ⇒ 进入近十年<b>最贵的 20% 时段</b>；<br>· <b>黑线是 20-80 中点</b>（等距中线）—— 分布右偏，真实中位数并不在正中，<b>黑线不是「50% 分位」</b>，要判严格中位数请看「近十年分位」百分比本身。<br><span style="color:#5b6472">⚠️ 十年窗口按<b>最近 3650 个日历日</b>切（不是 3650 行）；窗口内不足 250 点则退回全样本，宁可放大窗口也不算出假分位。</span></div></div>
     <div class="row"><div class="k">为什么从 2006 起（而不是像 M15b 从 1999 起）</div><div class="t">限定起点的是<b>分母</b>：中债登官方 10 年期国债收益率曲线的按年 XLSX 最早到 <b>2006-03-01</b>。分子（万得全A PE）虽然 1999 就有，但没有利率就构不成格雷厄姆指数。<br>起点没有让本卡失去关键信息：<b>2007-08 的 −2.71%</b>（PE 大泡沫期，盈利收益率被 4%+ 的利率彻底反超）与 <b>2014-01 的 4.88%</b>（钱荒后股债双杀的估值底）这两个最重要的极值点都在区间内。<br><span style="color:#5b6472">序列对齐方式：以「国债有报价的交易日」为基准轴，PE 前向填充对其（PE 是日历日序列、周末持值）。这样每个点都是「两个分量当天都真实存在」，极值日天然落在交易日上，不会把极值标到周六。</span></div></div>
@@ -2136,11 +2136,15 @@ function rM16(){
   const c=m.cur;
   const dat=m.data||{}, ds=dat.dates||[], cols=dat.cols||[];
   const g=cols[0]||[], erp=cols[1]||[], y10=cols[2]||[];
+  // cols[3] = 上证指数（右轴·点位）。2026-12-13 增加：原图上证收盘只是对照线，
+  // 现在补进来。⚠️ 它**不参与任何计算**，也不是格雷厄姆指数的分子（分子永远是万得全A PE）。
+  const sh=cols[3]||[];
+  const hasSh = sh.length>0 && sh.some(function(x){ return x!==null && x!==undefined; });
   const q=[c.q20,c.qmid,c.q80];               // qmid = (q20+q80)/2，等距中线，非 50% 分位
   // 便宜 ⇒ up(红)，贵 ⇒ down(绿)
   const cls  = c.pctile>=80 ? 'up'   : (c.pctile<=20 ? 'down' : 'neu');
 
-  $('m16k').innerHTML = kpi([
+  const kp = [
     ['格雷厄姆指数', fmt(c.graham,2)+'%', cls, c.date + '　＝' + fmt(c.erp,2) + '% − ' + fmt(c.y10,2) + '%'],
     ['近十年分位', fmt(c.pctile,1)+'%', cls,
       c.pctile>=80?'近十年最便宜 20% 区间（越高越便宜）'
@@ -2154,13 +2158,23 @@ function rM16(){
         :(c.graham<q[0] ? '当前在 20% 线下方（十年最贵 20% 区）'
         :(c.graham>q[1] ? '当前在 20% 线与中点之间（偏贵半区）'
                         :'当前在中点与 80% 线之间（偏便宜半区）'))],
-  ]);
+  ];
+  if(hasSh && c.sh!==null && c.sh!==undefined){
+    const chg = (c.sh_prev!==null && c.sh_prev!==undefined && c.sh_prev!==0)
+      ? (c.sh/c.sh_prev-1)*100 : null;
+    kp.push(['上证指数（右轴）', fmt(c.sh,2),
+      chg===null?'neu':(chg>0?'up':(chg<0?'down':'neu')),
+      '点位对照，不参与计算' + (chg===null?'':'；' + (chg>0?'+':'') + fmt(chg,2) + '%')]);
+  }
+
+  $('m16k').innerHTML = kpi(kp);
 
   how('m16h','使用方法 · 格雷厄姆指数（股债性价比）',[
-    ['看什么','<b>红实线＝格雷厄姆指数＝盈利收益率 − 10年国债收益率</b>；<span style="color:#2f7fd1">蓝虚线＝盈利收益率(100/PE)</span>、<span style="color:#94a3b8">灰线＝10年国债</span>，三条同一 % 刻度，<b>红线恰好等于蓝线减灰线</b>，可肉眼验算分解。三条水平虚线是近十年分布的 <b>20% 分位（黄，贵端）／20-80 中点（黑）／80% 分位（蓝，便宜端）</b>。'],
+    ['看什么','<b>红实线＝格雷厄姆指数＝盈利收益率 − 10年国债收益率</b>；<span style="color:#2f7fd1">蓝虚线＝盈利收益率(100/PE)</span>、<span style="color:#94a3b8">灰线＝10年国债</span>，三条同一 % 刻度（左轴），<b>红线恰好等于蓝线减灰线</b>，可肉眼验算分解。<span style="color:#7c3aed">紫实线＝上证指数</span>，走<b>右轴·点位</b>，只作价格对照。三条水平虚线是近十年分布的 <b>20% 分位（黄，贵端）／20-80 中点（黑）／80% 分位（蓝，便宜端）</b>。'],
+    ['⚠️ 双轴陷阱：上证线的高低不能和红线比','上证指数走<b>右轴（点位 1300~3600）</b>，格雷厄姆指数走<b>左轴（1%~5%）</b>，<b>两条线在图上谁上谁下毫无意义</b> —— 刻度不同，视觉位置不可比。上证线只回答一个问题：<b>「同一时期指数涨到哪了」</b>，用来看红线拐点是否与指数顶底同步。<br><span style="color:#5b6472">要比较请看<b>各自的方向</b>（同涨/同跌/背离），不要看<b>高度差</b>。实证：<b>2014-06-20 → 2015-06-12</b>，上证 <b>2027 → 5166 点（+154.9%）</b>，而格雷厄姆指数同期从 <b>4.50% 掉到 −0.48%（−4.97pp）</b> —— 指数大涨、性价比反跌，这才是「指数涨但变贵」的正确读法（2015 年 E/P 被涨幅压到 3.15%，已低于 10Y 的 3.62%，故为负）。</span>'],
     ['⚠️ 分位方向与 PE 卡相反','<b>本卡分位越高 ⇒ 股票越便宜</b>（格雷厄姆指数越高越好）；<b>M15b 的 PE 分位越低才越便宜</b>。为保住「红＝便宜、绿＝贵」的全站语义，本卡把 80% 线画蓝、20% 线画黄，位置与 PE 卡上下颠倒 —— <b>看颜色记语义，千万别按 PE 卡的直觉套位置</b>，否则结论会完全反过来。'],
     ['怎么用','① <b>越过蓝色 80% 线</b>：进入近十年最便宜 20% 时段，配合 M1 偏离为负 + M13 拥挤度不高 ⇒ 估值/价格/拥挤度三重共振的底部区；② <b>跌破黄色 20% 线</b>：近十年最贵 20%，配合 M13 >45% ⇒ 「贵且拥挤」，减仓优先级最高；③ <b>与 M15b 背离最有信息量</b>：PE 分位不低但本卡分位高 ⇒ 贵源于盈利下台阶 + 利率更低，不是泡沫；PE 分位低但本卡分位也低 ⇒ 盈利收益率已接近国债，是真正的估值顶（2007、2015 都是这种形态）。'],
-    ['口径定义','<b>格雷厄姆指数 = 100 ÷ PE(TTM) − 10年国债收益率(%)</b>，两项都是百分数，相减仍是<i>百分点</i>。<b>分子必须是万得全A(881001.WI) 的 PE(TTM)</b>，<u>不是上证的 PE</u> —— 用上证 PE 代入会得到 4.2%~7.1% 的另一条曲线，与理杏仁原图形状数值都不符（像素反解相关：上证 0.838 / 中证全指 0.931 / 万得全A <b>0.994</b>）。上证收盘在原图里只是对照线。'],
+    ['口径定义','<b>格雷厄姆指数 = 100 ÷ PE(TTM) − 10年国债收益率(%)</b>，两项都是百分数，相减仍是<i>百分点</i>。<b>分子必须是万得全A(881001.WI) 的 PE(TTM)</b>，<u>不是上证的 PE</u> —— 用上证 PE 代入会得到 4.2%~7.1% 的另一条曲线，与理杏仁原图形状数值都不符（像素反解相关：上证 0.838 / 中证全指 0.931 / 万得全A <b>0.994</b>）。上证收盘在原图里只是对照线，本卡已用<b>紫线（右轴）</b>补上，<b>只作价格参照、不参与计算</b>。'],
     ['为什么从 2006 起','限定起点的是<b>分母</b>：中债登官方 10 年期国债收益率曲线按年打包，最早到 <b>2006-03-01</b>。分子 1999 年就有，但没有利率构不成格雷厄姆指数。起点未损失关键信息：<b>2007-08 的 −2.71%</b>（PE 泡沫期，盈利收益率被利率反超）与 <b>2014-01 的 4.88%</b>（钱荒后估值底）两个极值点都在区间内。'],
     ['对齐方式','以<b>国债有报价的交易日</b>为基准轴，PE（日历日序列、周末持值）前向填充对齐。这样每个点都是「两个分量当天都真实存在」，极值日天然落在交易日上，不会像日历代数那样把极值标到周六。十年窗口按<b>最近 3650 个日历日</b>切（不是 3650 行），窗口内不足 250 点则退回全样本。'],
     ['与 M8/M9 的区别','M8/M9 是同一套股债性价比思路，但用<b>股息率</b>（只含分红）且只覆盖<b>红利板块</b>；本卡用<b>盈利收益率</b>（含留存收益）覆盖<b>全市场</b>。⚠️ 两者数值不可直接比较（盈利收益率系统性更高），只可各自看分位。'],
@@ -2190,9 +2204,19 @@ function rM16(){
   const _z16 = ds.length>1 ? (_i16/(ds.length-1))*100 : 0;
 
   chart($('m16c'), baseOpt({
-    grid:{left:52,right:22,top:22,bottom:46},
+    grid:{left:52,right:hasSh?58:22,top:22,bottom:46},
     xAxis:xAxis(ds),
-    yAxis:{type:'value', scale:true, axisLine:{show:false}, axisTick:{show:false},
+    // 双轴：左轴 % 给格雷厄姆指数/盈利收益率/国债（同一刻度，红=蓝−灰可肉眼验算）；
+    //      右轴 点位 给上证指数（数量级 1300~3600，与 % 完全不同量纲，绝不能共用一条轴）。
+    // ⚠️ 右轴只画标签、不画 splitLine，否则两套网格线会互相打架。
+    yAxis: hasSh ? [
+      {type:'value', scale:true, axisLine:{show:false}, axisTick:{show:false},
+       axisLabel:{fontSize:11,color:'#8b95a3',formatter:'{value}%'},
+       splitLine:{lineStyle:{color:'#f0f1f3'}}},
+      {type:'value', scale:true, axisLine:{show:false}, axisTick:{show:false},
+       axisLabel:{fontSize:11,color:'#7c3aed',formatter:'{value}'},
+       splitLine:{show:false}}
+    ] : {type:'value', scale:true, axisLine:{show:false}, axisTick:{show:false},
       axisLabel:{fontSize:11,color:'#8b95a3',formatter:'{value}%'},
       splitLine:{lineStyle:{color:'#f0f1f3'}}},
     dataZoom:[{type:'inside',start:_z16,end:100},
@@ -2203,16 +2227,21 @@ function rM16(){
       axisPointer:{type:'cross', lineStyle:{color:'#cbd5e1'}},
       formatter:function(ps){
         if(!ps||!ps.length) return '';
-        let gv=null, ev=null, yv=null;
+        let gv=null, ev=null, yv=null, sv=null;
         for(let i=0;i<ps.length;i++){
           const x=ps[i].value;
-          if(x===null||x===undefined||isNaN(x)) continue;
           const n=ps[i].seriesName;
+          if(n==='上证指数'){ if(x!==null&&x!==undefined&&!isNaN(x)) sv=Number(x); continue; }
+          if(x===null||x===undefined||isNaN(x)) continue;
           if(n==='格雷厄姆指数') gv=Number(x);
           else if(n==='盈利收益率 100/PE') ev=Number(x);
           else if(n==='10年期国债') yv=Number(x);
         }
-        if(gv===null) return '<b>'+ps[0].axisValue+'</b>';
+        if(gv===null && sv===null) return '<b>'+ps[0].axisValue+'</b>';
+        // 上证点位另起一行、标明右轴，避免被误读成「3xxx%」
+        const tSh = (sv===null) ? ''
+          : '<br/><span style="color:#7c3aed">上证指数（右轴）：<b>'+fmt(sv,2)+'</b></span>';
+        if(gv===null) return '<b>'+ps[0].axisValue+'</b>'+tSh;
         const r = pctOf(c.pctl, gv);
         // 分位越高＝越便宜 ⇒ 高分位用红、低分位用绿（与 PE 卡相反）
         const col = r===null?'#1f2328':(r>=80?'#d13a34':(r<=20?'#0f9960':'#1f2328'));
@@ -2225,14 +2254,18 @@ function rM16(){
         }
         if(ev!==null) tt += '<br/>盈利收益率：'+fmt(ev,2)+'%';
         if(yv!==null) tt += '<br/>10年国债：'+fmt(yv,2)+'%';
-        return tt;
+        return tt + tSh;
       }},
     series:[
       line('格雷厄姆指数', g, C.up, {lineStyle:{width:1.9,color:C.up},
         markLine:{silent:true, symbol:'none', data:ml16}}),
       line('盈利收益率 100/PE', erp, '#2f7fd1', {lineStyle:{width:1.1,color:'#2f7fd1',type:'dashed',opacity:0.75}}),
       line('10年期国债', y10, '#94a3b8', {lineStyle:{width:1.1,color:'#94a3b8',opacity:0.85}})
-    ]
+    ].concat(hasSh ? [
+      // 上证放最上层、宽度 1.4、半透明：既看清走势，又不抢红线（width 1.9）的主视觉
+      line('上证指数', sh, '#7c3aed', {yAxisIndex:1,
+        lineStyle:{width:1.3,color:'#7c3aed',opacity:0.72}})
+    ] : [])
   }));
 
   const wrap = $('m16r');

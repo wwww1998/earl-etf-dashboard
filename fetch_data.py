@@ -1993,6 +1993,26 @@ def main(deep=True):
             _idx16 = _y16.index
             _pe_on = _pe16.reindex(_idx16).ffill()
             _g16 = (100.0 / _pe_on - _y16).dropna()
+            # ④ 上证指数对照线（2026-12-13 用户要求增加）—— 只作**价格对照**，不参与任何计算。
+            #   ⚠️ 最容易被误解的一点：图上的上证是**右轴（点位）**，与左轴（%）不同刻度，
+            #     两者位置高低不可直接比较；它回答的是「同期指数涨到哪了」，
+            #     而不是格雷厄姆指数的分子（分子永远是万得全A 的 PE(TTM)，见上方注释）。
+            #   数据源 cache/wind000001sh.csv，由 _wind_tail_fetch.py 日常尾刷（Wind 000001.SH）。
+            #   对齐：上证是交易日序列、`_idx16` 也是交易日序列，仍走 reindex+ffill，
+            #     因为中债登与上交所的个别节假日不完全重合（不能假设逐位相等）。
+            _sh16 = None
+            _shp = os.path.join(CACHE, "wind000001sh.csv")
+            if os.path.exists(_shp):
+                _sd16 = pd.read_csv(_shp, dtype={"date": str})
+                _sh_all = pd.Series(
+                    pd.to_numeric(_sd16["close"], errors="coerce").values,
+                    index=pd.to_datetime(_sd16["date"], format="%Y-%m-%d", errors="coerce")
+                ).dropna().sort_index()
+                _sh_all = _sh_all[~_sh_all.index.duplicated()]
+                # 前向填充后仍有前置空缺时再后向填充（指数序列起点比国债轴晚的情形）
+                _sh16 = _sh_all.reindex(_idx16).ffill().bfill()
+            else:
+                log("  M16 上证对照线缺失：cache/wind000001sh.csv 不存在（曲线将不显示，不影响指数本体）")
             if len(_g16) > 250:
                 _g_now = float(_g16.iloc[-1])
                 _g_date = _g16.index[-1]
@@ -2014,12 +2034,20 @@ def main(deep=True):
                 _g_week = _g16.groupby([_g16.index.isocalendar().year.values,
                                         _g16.index.isocalendar().week.values]).tail(1)
                 M["m16"] = {
-                    "data": pack(_g_week.index, _g_week, 100.0 / _pe_on, _y16),
+                    "data": pack(_g_week.index, _g_week, 100.0 / _pe_on, _y16,
+                                 _sh16.reindex(_g_week.index) if _sh16 is not None else None,
+                                 nd=4),
                     "cur": {"date": _g_date.strftime("%Y-%m-%d"),
                             "graham": round(_g_now, 4),
                             "erp": round(_erp_now, 4),
                             "y10": round(_y_now, 4),
                             "pe": round(float(_pe_on.iloc[-1]), 2),
+                            # 上证对照线：点位用 2 位小数（A 股指数习惯），另带最近两个交易日算涨跌幅
+                            "sh": (round(float(_sh16.iloc[-1]), 2) if _sh16 is not None else None),
+                            "sh_date": (_sh16.index[-1].strftime("%Y-%m-%d")
+                                        if _sh16 is not None else None),
+                            "sh_prev": (round(float(_sh16.iloc[-2]), 2)
+                                        if _sh16 is not None and len(_sh16) > 1 else None),
                             "q20": round(_g_q20, 4), "q50": round(_g_q50, 4),
                             "q80": round(_g_q80, 4), "qmid": round(_g_qmid, 4),
                             "pctile": round(_g_pct, 1), "pctile_all": round(_g_pct_all, 1),
@@ -2038,13 +2066,16 @@ def main(deep=True):
                             "span_all": "%s ~ %s" % (_g16.index[0].strftime("%Y-%m"),
                                                      _g16.index[-1].strftime("%Y-%m"))}}
                 SRC["m16"] = ("格雷厄姆指数 = 100÷万得全A PE(TTM) − 中债10年期国债到期收益率(%)；"
-                              "PE 取 Wind EDB M0330161，10Y 取中债登官方曲线（与 M2/M8 同源）")
+                              "PE 取 Wind EDB M0330161，10Y 取中债登官方曲线（与 M2/M8 同源）；"
+                              "上证指数对照线取 Wind 000001.SH 日收盘（右轴，不参与计算）")
                 log(f"  M16 格雷厄姆指数 OK（{_g_date:%Y-%m-%d}：{_g_now:.4f}% "
                     f"= 盈利收益率 {_erp_now:.2f}% − 10Y {_y_now:.4f}%；"
                     f"十年分位 {_g_pct:.1f}%，20/中点/80={_g_q20:.4f}/{_g_qmid:.4f}/{_g_q80:.4f}"
                     f"（真实中位数 {_g_q50:.4f}），十年区间 "
                     f"{float(_g_w.min()):.4f}~{float(_g_w.max()):.4f}（{len(_g_w)} 日）；"
-                    f"全史分位 {_g_pct_all:.1f}%，全史 {float(_g16.min()):.4f}~{float(_g16.max()):.4f}）")
+                    f"全史分位 {_g_pct_all:.1f}%，全史 {float(_g16.min()):.4f}~{float(_g16.max()):.4f}）"
+                    + (f"；上证对照 {float(_sh16.iloc[-1]):.2f}（{_sh16.index[-1]:%Y-%m-%d}）"
+                       if _sh16 is not None and len(_sh16) else "；上证对照线缺失"))
             else:
                 log(f"  M16 格雷厄姆指数 跳过：只有 {len(_g16)} 个点（中债登 cn10y 覆盖不足）")
         else:
@@ -2080,7 +2111,12 @@ def main(deep=True):
                 # 抽稀会把孤立的破线日整整吞掉 —— 2024-02-02(225.90)/02-05(222.00) 与
                 # 2016-01-28(225.50) 就是这样从图上消失的，看起来像「根本没破过线」。
                 # 故 m14 全量保留、不抽稀（3414 点，ECharts 无压力，体积仅增约 60KB）。
-                M[k][sub] = _tr if k == "m14" else thin(_tr)
+                # m16 同理不抽稀（2026-12-13 加入）：它已经是**周采样**（约 1080 点），
+                #   thin 的 step=3 会把周点再稀释成 3 周一点，实测**上证对照线 2007 年的顶
+                #   直接落空**——真实 2007-10-16 收 6092.06、当周最后交易日 10-19 收 5818.05，
+                #   抽稀后只剩 10-26 的 5589.63，峰值被低估 8.2%。
+                #   周采样已足够压缩体积（1080 点 × 4 列约增 12KB），无需二次抽稀。
+                M[k][sub] = _tr if k in ("m14", "m16") else thin(_tr)
     # 信号箭头对齐到抽稀后的交易日：信号日若已被抽稀掉，则吸附到最近的不晚于它的交易日，
     # 并用该渲染日的价格作 y，保证箭头的 x(日期) 与 y(价格) 来自同一个渲染日、在图上精确落位。
     if "m1b" in M:
